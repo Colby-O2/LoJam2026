@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 998aa6f5f1de2b84e8fa0bf23b6f1ca6, type: 3}
+  m_Name: WatchTooltipCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchTooltipCatalogSO
+  _brokenBadge: BROKEN
+  _statusSelected: "Selected \u2014 click a green slot on the watch"
+  _hintSelected: "Arrow keys: Cycle tray  \u2022  Right-click / Esc: Release"
+  _statusOnTray: On Workbench
+  _hintOnTray: "Left-click: Pick up  \u2022  Arrow keys: Cycle tray"
+  _statusInstalledReady: Installed (Ready to remove)
+  _hintInstalledReady: 'Left-click: Remove to workbench'
+  _hintInstalledWithControlFormat: "Left-click: Remove  \u2022  {0}"
+  _statusBlockedFormat: 'Blocked by: {0}'
+  _hintBlocked: Remove blocking parts first
+  _statusWrongToolFormat: 'Requires: {0} [{1}]'
+  _hintWrongToolFormat: 'Pick up {0} from the rack or press [{1}]'
+  _toolSubtitle: Watchmaker Tool
+  _toolStatusResting: On Workstation
+  _toolHintRestingFormat: Left-click or press [{0}] to pick up
+  _slotTitleFormat: 'Empty Slot: {0}'
+  _slotCompatibleFormat: Compatible with {0}
+  _hintSlotInstall: 'Left-click: Install part'
+  _slotInstallFirstFormat: 'Install first: {0}'
+  _hintSlotBlocked: Install underlying parts before seating this one
+  _controlSubtitle: External Control
+  _controlStatusReady: Ready
+  _controlStatusUnavailable: Mechanism Disconnected / Unavailable
+  _fallbackPartDescription: Precision mechanical watch component.
+  _fallbackControlDescription: Interactive watch hardware control.
+  _namedParts:
+  - NameContains: MainspringBarrel
+    DisplayNameOverride: 
+    Description: Stores wound mechanical energy and drives the going train.
+  - NameContains: CenterWheel
+    DisplayNameOverride: 
+    Description: Primary wheel receiving torque directly from the mainspring barrel.
+  - NameContains: EscapeWheel
+    DisplayNameOverride: 
+    Description: Releases energy in discrete pulses to the pallet fork and second hand.
+  - NameContains: SecondWheel
+    DisplayNameOverride: 
+    Description: Drives the sweep second hand and feeds the minute reduction train.
+  - NameContains: MinuteReduction
+    DisplayNameOverride: 
+    Description: Reduces speed between the second wheel and minute wheel.
+  - NameContains: MinuteWheel
+    DisplayNameOverride: 
+    Description: Drives the minute hand and couples to the time-setting train.
+  - NameContains: HourReduction
+    DisplayNameOverride: 
+    Description: Steps down minute-hand rotation by 12:1 for the hour wheel.
+  - NameContains: HourWheel
+    DisplayNameOverride: 
+    Description: Drives the hour hand (and alarm trigger lug on alarm clocks).
+  - NameContains: CrownWheel
+    DisplayNameOverride: 
+    Description: Transfers winding rotation from the stem pinion into the keyless works.
+  - NameContains: RatchetWheel
+    DisplayNameOverride: 
+    Description: Winds the mainspring arbor and locks against the click pawl.
+  - NameContains: ColumnWheel
+    DisplayNameOverride: 
+    Description: Indexes the chronograph start/stop state on each pusher press.
+  - NameContains: BrakeLever
+    DisplayNameOverride: 
+    Description: Stops the balance wheel when the stopwatch is paused.
+  - NameContains: ResetHammer
+    DisplayNameOverride: 
+    Description: Strikes the heart cam to snap stopwatch hands back to 12:00.
+  - NameContains: AlarmWheel
+    DisplayNameOverride: 
+    Description: Holds the alarm cam notch and drives the alarm indicator hand.
+  - NameContains: AlarmReleaseLever
+    DisplayNameOverride: 
+    Description: Drops into the alarm cam notch to release the bell hammer.
+  - NameContains: SnoozeLinkage
+    DisplayNameOverride: 
+    Description: Links the top snooze plunger to the internal alarm release lever.
+  - NameContains: StartStopLinkage
+    DisplayNameOverride: 
+    Description: Links the Start/Stop pusher to the column wheel.
+  - NameContains: ResetLinkage
+    DisplayNameOverride: 
+    Description: Links the Reset pusher to the heart-cam reset hammer.
+  _partKinds:
+  - Kind: 0
+    Description: Fastens movement bridges and sector plates. Interchangeable with any screw hole.
+  - Kind: 1
+    Description: Threaded center cap securing the watch hands on the center arbor.
+  - Kind: 2
+    Description: Time-telling hand mounted coaxially on the center arbor.
+  - Kind: 3
+    Description: Indicates the target hour at which the alarm bell triggers.
+  - Kind: 4
+    Description: Watch face with hour indices protecting the movement underneath.
+  - Kind: 5
+    Description: Structural bridge plate shielding gears beneath it.
+  - Kind: 7
+    Description: Oscillating lever that locks and unlocks the escape wheel.
+  - Kind: 8
+    Description: Regulates watch beat rate together with the hairspring.
+  - Kind: 9
+    Description: External winding and setting knob with attached stem.
+  - Kind: 10
+    Description: Keyless works gear carrying winding torque to the mainspring barrel.
+  - Kind: 11
+    Description: Meshes with the minute wheel when the crown is pulled out to set time.
+  - Kind: 13
+    Description: Transfers rotation from the alarm knob to the alarm cam wheel.
+  - Kind: 6
+    Description: Going-train gear transmitting torque toward the escapement.
+  _controls:
+  - ControlId: CrownTimeSet
+    DisplayName: Crown
+    Description: Winds the mainspring and sets the time.
+    ControlHint: "Scroll: Wind / Set time  \u2022  Right-click: Pull/Push crown"
+  - ControlId: CrownWindOnly
+    DisplayName: Crown
+    Description: Winds the mainspring via the keyless works.
+    ControlHint: 'Scroll / Right-click: Wind mainspring'
+  - ControlId: StartStopPusher
+    DisplayName: Start / Stop Pusher
+    Description: Engages or releases the balance wheel brake via the column wheel.
+    ControlHint: 'Left-click: Start / Pause stopwatch'
+  - ControlId: ResetPusher
+    DisplayName: Reset Pusher
+    Description: Drives the reset hammer onto the heart cam to zero the hands.
+    ControlHint: 'Left-click (while paused): Reset to 00:00:00'
+  - ControlId: SnoozeButton
+    DisplayName: Snooze / Arm Button
+    Description: Arms/disarms the alarm, or snoozes it while ringing.
+    ControlHint: "Left-click: Snooze / Toggle Arm  \u2022  Right-click: Silence & Disarm"
+  - ControlId: AlarmSetKnob
+    DisplayName: Alarm Setting Knob
+    Description: Rotates the alarm cam wheel and alarm hand.
+    ControlHint: 'Scroll / Right-click: Adjust alarm time'

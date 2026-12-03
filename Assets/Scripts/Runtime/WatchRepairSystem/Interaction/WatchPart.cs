@@ -1,0 +1,231 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Horology
+{
+    public class WatchPart : MonoBehaviour
+    {
+        [SerializeField] private string _partName = "Part";
+        [SerializeField] private PartDamageKind _damageKind = PartDamageKind.None;
+        [SerializeField] private float _animSpeed = 5.0f;
+        [SerializeField] private float _hoverScaleTray = 1.12f;
+        [SerializeField] private float _hoverScaleInstalled = 1.04f;
+        [SerializeField] private float _heldScaleMultiplier = 1.10f;
+        [SerializeField] private float _heldZLift = -0.03f;
+
+        private PartSpec _spec;
+        private float _missingToothAngle;
+        private float _missingToothHalfArc = 0.55f;
+        private Transform _workbenchRoot;
+        private WatchSlot _currentSlot;
+        private Vector3 _trayPos;
+        private float _trayScale = 1.0f;
+        private bool _alignUprightOnTray;
+        private bool _isHeld;
+        private bool _isHovered;
+
+        private float _animT;
+        private float _blockedShakeTimer;
+
+        private Vector3 _transitionStartPos;
+        private Quaternion _transitionStartRot = Quaternion.identity;
+        private bool _lastSpinWhileRemoving;
+        private float _lastSpinDegrees = 720.0f;
+
+        private readonly List<MeshRenderer> _renderers = new List<MeshRenderer>();
+
+        public string PartName => _partName;
+        public PartSpec Spec => _spec;
+        public WatchPartKind Kind => _spec.Kind;
+        public WatchSlot CurrentSlot => _currentSlot;
+        public Vector3 TrayPos => _trayPos;
+        public bool IsOnTray => _currentSlot == null;
+        public bool IsHeld => _isHeld;
+        public PartDamageKind DamageKind => _damageKind;
+        public float MissingToothAngle => _missingToothAngle;
+        public float MissingToothHalfArc => _missingToothHalfArc;
+        public bool IsBroken => _damageKind != PartDamageKind.None;
+        public IReadOnlyList<MeshRenderer> Renderers => _renderers;
+
+        public void Initialize(
+                    string partName,
+                    PartSpec spec,
+                    Transform workbenchRoot,
+                    bool alignUprightOnTray = false,
+                    PartDamageKind damageKind = PartDamageKind.None)
+        {
+            _partName = partName;
+            _spec = spec;
+            _workbenchRoot = workbenchRoot;
+            _alignUprightOnTray = alignUprightOnTray;
+            _damageKind = damageKind;
+        }
+
+        public void SetDamage(PartDamageKind kind, float missingToothAngle = 0.0f, float missingToothHalfArc = 0.55f)
+        {
+            _damageKind = kind;
+            _missingToothAngle = missingToothAngle;
+            _missingToothHalfArc = missingToothHalfArc;
+            WatchPartDamageVisuals.ApplyVisualDamage(this);
+            _currentSlot?.RefreshPhysicsState();
+        }
+
+        public void SetTrayPlacement(Vector3 trayPos, float trayScale = 1.0f)
+        {
+            _trayPos = trayPos;
+            _trayScale = Mathf.Max(0.1f, trayScale);
+
+            if (_currentSlot == null && _animT >= 0.999f && !_isHeld)
+            {
+                transform.localPosition = _trayPos;
+                transform.localScale = Vector3.one * _trayScale;
+            }
+        }
+
+        public void SetHeld(bool held) => _isHeld = held && _currentSlot == null;
+
+        public void SetHovered(bool hovered) => _isHovered = hovered;
+
+        public void TriggerBlockedShake() => _blockedShakeTimer = 0.25f;
+
+        public void RefreshRenderers()
+        {
+            _renderers.Clear();
+            GetComponentsInChildren(true, _renderers);
+        }
+
+        internal void AttachToSlot(WatchSlot slot, bool immediate)
+        {
+            _currentSlot = slot;
+            _isHeld = false;
+            _lastSpinWhileRemoving = slot.SpinWhileRemoving;
+            _lastSpinDegrees = slot.SpinDegrees;
+
+            if (slot.WatchRoot != null && transform.parent != slot.WatchRoot)
+            {
+                transform.SetParent(slot.WatchRoot, worldPositionStays: !immediate);
+            }
+
+            if (immediate)
+            {
+                _animT = 0.0f;
+                transform.localPosition = slot.InstalledPos + slot.InstalledOffset;
+                transform.localRotation = slot.InstalledRot * slot.DrivenRotation;
+                transform.localScale = Vector3.one;
+            }
+            else
+            {
+                _animT = 1.0f;
+                _transitionStartPos = transform.localPosition;
+                _transitionStartRot = transform.localRotation;
+            }
+        }
+
+        internal void DetachFromSlot(WatchSlot fromSlot, bool immediate)
+        {
+            if (fromSlot != null)
+            {
+                _lastSpinWhileRemoving = fromSlot.SpinWhileRemoving;
+                _lastSpinDegrees = fromSlot.SpinDegrees;
+            }
+
+            _currentSlot = null;
+            _isHeld = false;
+
+            if (_workbenchRoot != null && transform.parent != _workbenchRoot)
+            {
+                transform.SetParent(_workbenchRoot, worldPositionStays: !immediate);
+            }
+
+            if (immediate)
+            {
+                _animT = 1.0f;
+                transform.localPosition = _trayPos;
+                transform.localScale = Vector3.one * _trayScale;
+                if (_alignUprightOnTray) transform.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                _animT = 0.0f;
+                _transitionStartPos = transform.localPosition;
+                _transitionStartRot = transform.localRotation;
+            }
+        }
+
+        private void Start()
+        {
+            RefreshRenderers();
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            float target = _currentSlot == null ? 1.0f : 0.0f;
+
+            if (Mathf.Abs(_animT - target) < 0.001f)
+            {
+                _animT = target;
+            }
+            else
+            {
+                float dir = target > _animT ? 1.0f : -1.0f;
+                _animT = Mathf.Clamp01(_animT + dir * _animSpeed * dt);
+            }
+
+            float s = _animT * _animT * (3.0f - 2.0f * _animT);
+
+            Vector3 pos;
+            float targetScale;
+
+            if (_currentSlot != null)
+            {
+                Vector3 slotPos = _currentSlot.InstalledPos + _currentSlot.InstalledOffset;
+                pos = Vector3.Lerp(slotPos, _transitionStartPos, s);
+                targetScale = Mathf.Lerp(_isHovered ? _hoverScaleInstalled : 1.0f, _trayScale, s);
+            }
+            else
+            {
+                Vector3 trayTargetPos = _isHeld ? _trayPos + new Vector3(0.0f, 0.0f, _heldZLift) : _trayPos;
+                pos = Vector3.Lerp(_transitionStartPos, trayTargetPos, s);
+
+                float trayTargetScale = _isHeld
+                    ? _trayScale * _heldScaleMultiplier
+                    : (_isHovered ? _trayScale * _hoverScaleTray : _trayScale);
+                targetScale = Mathf.Lerp(1.0f, trayTargetScale, s);
+            }
+
+            if (_blockedShakeTimer > 0.0f)
+            {
+                _blockedShakeTimer = Mathf.Max(0.0f, _blockedShakeTimer - dt);
+                pos.x += Mathf.Sin(_blockedShakeTimer * 55.0f) * 0.035f * (_blockedShakeTimer / 0.25f);
+            }
+
+            transform.localPosition = pos;
+            transform.localScale = Vector3.Lerp(
+                transform.localScale,
+                Vector3.one * targetScale,
+                1.0f - Mathf.Exp(-18.0f * dt)
+            );
+
+            bool spin = _currentSlot != null ? _currentSlot.SpinWhileRemoving : _lastSpinWhileRemoving;
+            float spinDeg = _currentSlot != null ? _currentSlot.SpinDegrees : _lastSpinDegrees;
+
+            if (spin)
+            {
+                Quaternion baseRot = _currentSlot != null ? _currentSlot.InstalledRot : _transitionStartRot;
+                transform.localRotation = baseRot * Quaternion.Euler(0.0f, 0.0f, s * spinDeg);
+            }
+            else if (_currentSlot != null)
+            {
+                Quaternion targetRot = _currentSlot.InstalledRot * _currentSlot.DrivenRotation;
+                transform.localRotation = s < 0.01f
+                    ? targetRot
+                    : Quaternion.Slerp(targetRot, _transitionStartRot, s);
+            }
+            else if (_alignUprightOnTray)
+            {
+                transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.identity, dt * 12.0f);
+            }
+        }
+    }
+}
