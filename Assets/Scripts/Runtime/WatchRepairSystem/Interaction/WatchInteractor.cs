@@ -277,7 +277,16 @@ namespace Horology
                     {
                         _tools?.TriggerActiveToolAnimation();
                         _ctrl?.Audio?.PlayTimeSetClick();
-                        Debug.Log($"Oiled {hitPart.PartName} — Lubrication: {body.Lubrication * 100.0f:F0}%");
+
+                        if (hitPart.DamageKind == PartDamageKind.DryBearing && body.Lubrication >= 0.995f)
+                        {
+                            hitPart.ClearDamage();
+                            Debug.Log($"Fixed Dry Bearing on {hitPart.PartName} — Lubrication: 100%");
+                        }
+                        else
+                        {
+                            Debug.Log($"Oiled {hitPart.PartName} — Lubrication: {body.Lubrication * 100.0f:F0}%");
+                        }
                     }
                     else
                     {

@@ -282,13 +282,18 @@ namespace Horology
                     brakedBalance.AngularVelocity = 0.0f;
                 }
 
-                for (int i = 0; i < Bodies.Count; i++) Bodies[i].IntegrateVelocity(dt);
+                for (int i = 0; i < Bodies.Count; i++)
+                {
+                    Bodies[i].IntegrateVelocity(dt);
+                    Bodies[i].ResetSolverImpulses();
+                }
                 for (int i = 0; i < Debris.Count; i++) Debris[i].IntegrateVelocity(dt);
 
                 for (int iter = 0; iter < solverIterations; iter++)
                 {
                     for (int i = 0; i < Meshes.Count; i++) Meshes[i].Solve(dt);
                     for (int i = 0; i < Clutches.Count; i++) Clutches[i].Solve(dt);
+                    for (int i = 0; i < Bodies.Count; i++) Bodies[i].SolveBearingFriction(dt);
 
                     RatchetCoupling?.SolveConstraint();
                     Escapement?.Solve(dt);

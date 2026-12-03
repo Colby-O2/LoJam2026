@@ -28,10 +28,12 @@ namespace Horology
         private Transform _clickPawlTf;
         private float _clickPawlBaseAngle;
         private float _clickPawlKickTimer;
+        private float _nextBlockedSoundTime;
 
         public bool SupportsTimeSetting => _supportsTimeSetting;
         public bool IsCrownPulledOut => _isCrownPulledOut;
 
+        private bool IsCrownInstalled => _crownSlot == null || _crownSlot.IsOccupied;
         private bool IsCrownUsable => _crownSlot == null || _crownSlot.IsFunctional;
 
         public void ConfigureCrown(
@@ -51,7 +53,8 @@ namespace Horology
             WatchControl ctrl = controlHost.AddComponent<WatchControl>();
             ctrl.ControlId = _supportsTimeSetting ? "CrownTimeSet" : "CrownWindOnly";
             ctrl.BlocksPartToggle = false;
-            ctrl.IsActive = () => IsCrownUsable;
+            ctrl.IsActive = () => IsCrownInstalled;
+            ctrl.CanInteract = () => IsCrownUsable;
             ctrl.OnLeftClick = () =>
             {
                 if (_supportsTimeSetting) ToggleCrownPull();
@@ -97,7 +100,13 @@ namespace Horology
 
         public bool WindMainspring(float deltaRadians)
         {
-            if (Controller.Mainspring == null || !IsCrownUsable) return false;
+            if (Controller.Mainspring == null || !IsCrownInstalled) return false;
+
+            if (!IsCrownUsable)
+            {
+                PlayBrokenFeedback("Crown is broken — cannot wind mainspring");
+                return false;
+            }
 
             if (Sim.RatchetCoupling != null && Sim.RatchetCoupling.IsAtMaxWind)
             {
@@ -140,7 +149,13 @@ namespace Horology
 
         public void ToggleCrownPull()
         {
-            if (!_supportsTimeSetting || !IsCrownUsable) return;
+            if (!_supportsTimeSetting || !IsCrownInstalled) return;
+
+            if (!IsCrownUsable)
+            {
+                PlayBrokenFeedback("Crown is broken — cannot pull or push crown");
+                return;
+            }
 
             _isCrownPulledOut = !_isCrownPulledOut;
             Sim.SetTimeSettingMode(_isCrownPulledOut);
@@ -154,7 +169,13 @@ namespace Horology
 
         public void SetTimeByNotches(float signedNotches)
         {
-            if (!_supportsTimeSetting || !_isCrownPulledOut || !IsCrownUsable) return;
+            if (!_supportsTimeSetting || !_isCrownPulledOut || !IsCrownInstalled) return;
+
+            if (!IsCrownUsable)
+            {
+                PlayBrokenFeedback("Crown is broken — cannot pull or push crown");
+                return;
+            }
 
             _crownTargetAngle += signedNotches * 24.0f;
 
@@ -171,6 +192,17 @@ namespace Horology
             {
                 Debug.Log($"Time-setting train broken at {missingGear} — upstream gears spinning freely");
             }
+        }
+
+        private void PlayBrokenFeedback(string logMessage)
+        {
+            if (Time.unscaledDeltaTime >- _nextBlockedSoundTime)
+            {
+                _nextBlockedSoundTime = Time.unscaledDeltaTime + 0.18f;
+                Audio?.PlayPartBlocked();
+            }
+
+            Debug.Log(logMessage);
         }
 
         public override void OnSlotStateChanged(WatchSlot slot, WatchPart part, bool isRemoved)

@@ -65,7 +65,7 @@ namespace Horology
             _visible = true;
             _screenAnchor = screenPos;
             _title = displayName;
-            _subtitle = FormatSpecLabel(part.Spec) + (showBrokenBadge ? cat.BrokenBadge : string.Empty);
+            _subtitle = FormatSpecLabel(part.Spec);
             _description = magnifierActive ? AppendMagnifierInspection(desc, part) : desc;
 
             if (part.IsOnTray)

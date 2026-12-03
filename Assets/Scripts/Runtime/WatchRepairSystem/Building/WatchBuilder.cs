@@ -845,10 +845,10 @@ namespace Horology
 
         private static void ApplyProceduralDamage(WatchBuildContext ctx)
         {
-            const string testSlotName = "RatchetWheel";
-            const PartDamageKind testDamage = PartDamageKind.MissingTeeth;
-            const float testGapAngle = 0.58f;
-            const float testGapHalfArc = 0.8f;
+            const string testSlotName = "EscapeWheel";
+            const PartDamageKind testDamage = PartDamageKind.DryBearing;
+            const float testGapAngle = -1.5f;
+            const float testGapHalfArc = 0.3f;
 
             IReadOnlyList<WatchSlot> allSlots = ctx.Controller.Slots;
             bool found = false;
@@ -879,7 +879,7 @@ namespace Horology
             if (name.Contains("MainspringBarrel") || slot.Kind == WatchPartKind.BalanceWheel)
             {
                 uint r = rng.NextUInt() % 3u;
-                return r == 0 ? PartDamageKind.SnappedSpring : (r == 1 ? PartDamageKind.BentPivot : PartDamageKind.Corroded);
+                return r == 0 ? PartDamageKind.SnappedSpring : (r == 1 ? PartDamageKind.BentPivot : PartDamageKind.DryBearing);
             }
 
             switch (slot.Kind)
@@ -890,11 +890,11 @@ namespace Horology
                 case WatchPartKind.AlarmGear:
                     {
                         uint r = rng.NextUInt() % 3u;
-                        return r == 0 ? PartDamageKind.MissingTeeth : (r == 1 ? PartDamageKind.BentPivot : PartDamageKind.Corroded);
+                        return r == 0 ? PartDamageKind.MissingTeeth : (r == 1 ? PartDamageKind.BentPivot : PartDamageKind.DryBearing);
                     }
 
                 case WatchPartKind.PalletFork:
-                    return (rng.NextUInt() % 2u) == 0 ? PartDamageKind.BentPivot : PartDamageKind.Corroded;
+                    return (rng.NextUInt() % 2u) == 0 ? PartDamageKind.BentPivot : PartDamageKind.DryBearing;
 
                 default:
                     return PartDamageKind.BrokenMechanism;

@@ -32,10 +32,12 @@ namespace Horology
         private float _hammerPhase;
         private float _prevHourCwRad;
         private bool _hasPrevHourCw;
+        private float _nextBlockedSoundTime;
 
         public bool IsArmed => _isArmed;
         public bool IsRinging => _isRinging;
 
+        private bool IsAlarmKnobInstalled => _alarmKnobSlot == null || _alarmKnobSlot.IsOccupied;
         private bool IsAlarmKnobUsable => _alarmKnobSlot == null || _alarmKnobSlot.IsFunctional;
 
         public void ConfigureHardware(
@@ -61,7 +63,8 @@ namespace Horology
             WatchControl knobControl = knobHost.AddComponent<WatchControl>();
             knobControl.ControlId = "AlarmSetKnob";
             knobControl.BlocksPartToggle = false;
-            knobControl.IsActive = () => IsAlarmKnobUsable;
+            knobControl.IsActive = () => IsAlarmKnobInstalled;
+            knobControl.CanInteract = () => IsAlarmKnobUsable;
             knobControl.OnLeftClick = () => AdjustAlarmByNotches(1.0f);
             knobControl.OnRightClick = () => AdjustAlarmByNotches(1.0f);
             knobControl.OnScroll = AdjustAlarmByNotches;
@@ -101,7 +104,18 @@ namespace Horology
 
         public void AdjustAlarmByNotches(float signedNotches)
         {
-            if (!IsAlarmKnobUsable) return;
+            if (!IsAlarmKnobInstalled) return;
+
+            if (!IsAlarmKnobUsable)
+            {
+                if (Time.unscaledDeltaTime >= _nextBlockedSoundTime)
+                {
+                    _nextBlockedSoundTime = Time.unscaledDeltaTime * 0.18f;
+                    Audio?.PlayPartBlocked();
+                }
+                Debug.Log("AlarmSetKnob is broken - cannot adjust alarm");
+                return;
+            }
 
             _alarmKnobTargetAngle += signedNotches * 24.0f;
 

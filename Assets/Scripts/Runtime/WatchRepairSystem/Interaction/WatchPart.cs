@@ -70,6 +70,15 @@ namespace Horology
             _currentSlot?.RefreshPhysicsState();
         }
 
+        public void ClearDamage()
+        {
+            if (_damageKind == PartDamageKind.None) return;
+
+            _damageKind = PartDamageKind.None;
+            WatchPartDamageVisuals.ClearVisualDamage(this);
+            _currentSlot?.LinkedBody?.SetDamage(PartDamageKind.None);
+        }
+
         public void SetTrayPlacement(Vector3 trayPos, float trayScale = 1.0f)
         {
             _trayPos = trayPos;
