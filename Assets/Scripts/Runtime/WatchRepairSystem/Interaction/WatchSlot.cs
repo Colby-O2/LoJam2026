@@ -288,7 +288,7 @@ namespace Horology
                 return false;
             }
 
-            if (_linkedSim != null && _linkedBody != null && _linkedSim.IsBodyJammedByDebris(_linkedBody))
+            if (HasReachableJammingDebris())
             {
                 failure = SlotActionFailure.BlockedByDebris;
                 return false;
@@ -301,6 +301,83 @@ namespace Horology
             }
 
             failure = SlotActionFailure.None;
+            return true;
+        }
+
+        private bool HasReachableJammingDebris()
+        {
+            if (_linkedSim == null || _linkedBody == null || WatchRoot == null) return false;
+
+            List<DebrisBody> debrisList = _linkedSim.Debris;
+            List<GearCollider> colliders = _linkedSim.GearColliders;
+            if (debrisList == null || debrisList.Count == 0 || colliders == null) return false;
+
+            const float radialSlack = 0.025f;
+            const float axialSlack = 0.015f;
+
+            for (int i = 0; i < debrisList.Count; i++)
+            {
+                DebrisBody d = debrisList[i];
+                if (d == null || d.IsGrabbed) continue;
+
+                bool jamsThisBody = false;
+                for (int g = 0; g < colliders.Count; g++)
+                {
+                    GearCollider col = colliders[g];
+                    if (col == null || !col.IsActive || col.Body != _linkedBody) continue;
+
+                    float maxZ = col.HalfThickness + d.HalfThickness + axialSlack;
+                    if (Mathf.Abs(d.Z - col.Z) > maxZ) continue;
+
+                    float dx = d.X - col.X;
+                    float dy = d.Y - col.Y;
+                    float maxR = col.TipRadius + d.Radius + radialSlack;
+                    if (dx * dx + dy * dy <= maxR * maxR)
+                    {
+                        jamsThisBody = true;
+                        break;
+                    }
+                }
+
+                if (jamsThisBody && IsDebrisReachable(d))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsDebrisReachable(DebrisBody d)
+        {
+            Transform watchRoot = WatchRoot;
+            if (watchRoot == null) return true;
+
+            float scaleZ = Mathf.Max(0.001f, Mathf.Abs(watchRoot.lossyScale.z));
+            Vector3 rayOrigin = watchRoot.TransformPoint(new Vector3(d.X, d.Y, _linkedSim.DialZ - 0.5f));
+            Vector3 debrisCenter = watchRoot.TransformPoint(new Vector3(d.X, d.Y, d.Z));
+            Vector3 rayDir = watchRoot.forward;
+
+            float distToCenter = Vector3.Distance(rayOrigin, debrisCenter);
+            float debrisFrontDist = distToCenter - (d.HalfThickness * scaleZ);
+            const float frontClearance = 0.008f;
+
+            RaycastHit[] hits = Physics.RaycastAll(rayOrigin, rayDir, distToCenter);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                RaycastHit hit = hits[i];
+                if (hit.collider == null || !hit.collider.transform.IsChildOf(watchRoot)) continue;
+                if (hit.collider.GetComponentInParent<WatchDebrisItem>() != null) continue;
+
+                WatchPart part = hit.collider.GetComponentInParent<WatchPart>();
+                if (part == null || part.IsOnTray) continue;
+
+                if (hit.distance < debrisFrontDist - frontClearance * scaleZ)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 
