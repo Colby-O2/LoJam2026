@@ -89,30 +89,6 @@ namespace Horology
                         break;
                     }
 
-                case WatchToolType.HandPuller:
-                    {
-                        WatchParts.CreatePrimitive(visual.transform, PrimitiveType.Cube,
-                            new Vector3(-0.06f, 0.14f, 0.0f), Quaternion.Euler(0.0f, 0.0f, -10.0f),
-                            new Vector3(0.035f, 0.28f, 0.045f), steel, "JawLeft", keepCollider: false);
-                        WatchParts.CreatePrimitive(visual.transform, PrimitiveType.Cube,
-                            new Vector3(0.06f, 0.14f, 0.0f), Quaternion.Euler(0.0f, 0.0f, 10.0f),
-                            new Vector3(0.035f, 0.28f, 0.045f), steel, "JawRight", keepCollider: false);
-                        WatchParts.CreatePrimitive(visual.transform, PrimitiveType.Cylinder,
-                            new Vector3(0.0f, 0.45f, 0.0f), Quaternion.identity,
-                            new Vector3(0.042f, 0.36f, 0.042f), darkSteel, "CenterPin", keepCollider: false);
-                        WatchParts.CreatePrimitive(visual.transform, PrimitiveType.Cylinder,
-                            new Vector3(0.0f, 0.72f, 0.0f), Quaternion.identity,
-                            new Vector3(0.18f, 0.34f, 0.18f), accentColor, "PullerBody", keepCollider: false);
-                        WatchParts.CreatePrimitive(visual.transform, PrimitiveType.Cube,
-                            new Vector3(0.0f, 1.18f, 0.0f), Quaternion.identity,
-                            new Vector3(0.42f, 0.08f, 0.12f), brass, "PlungerBar", keepCollider: false);
-
-                        BoxCollider col = root.AddComponent<BoxCollider>();
-                        col.center = new Vector3(0.0f, 0.62f, 0.0f);
-                        col.size = new Vector3(0.46f, 1.28f, 0.24f);
-                        break;
-                    }
-
                 case WatchToolType.MagnifyingGlass:
                     {
                         const float lensR = 0.40f;

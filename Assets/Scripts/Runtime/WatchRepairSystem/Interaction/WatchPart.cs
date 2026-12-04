@@ -29,6 +29,8 @@ namespace Horology
         private Collider[] _colliders;
         private float _lubrication = 1.0f;
         private bool _hasBearing;
+        private Vector3 _localBoundsCenter;
+        private bool _hasLocalBoundsCenter;
 
         private float _animT;
         private float _blockedShakeTimer;
@@ -56,12 +58,22 @@ namespace Horology
         public float Lubrication => _lubrication;
         public bool HasBearing => _hasBearing || _currentSlot?.LinkedBody != null;
 
+        public Vector3 LocalBoundsCenter
+        {
+            get
+            {
+                if (!_hasLocalBoundsCenter) RecalculateLocalBoundsCenter();
+                return _localBoundsCenter;
+            }
+        }
+
         public void Initialize(
-                    string partName,
-                    PartSpec spec,
-                    Transform workbenchRoot,
-                    bool alignUprightOnTray = false,
-                    PartDamageKind damageKind = PartDamageKind.None)
+            string partName,
+            PartSpec spec,
+            Transform workbenchRoot,
+            bool alignUprightOnTray = false,
+            PartDamageKind damageKind = PartDamageKind.None
+        )
         {
             _partName = partName;
             _spec = spec;
@@ -71,6 +83,11 @@ namespace Horology
         }
 
         public void SetHasBearing(bool hasBearing) => _hasBearing = hasBearing;
+
+        public Vector3 GetWorldBoundsCenter()
+        {
+            return transform.TransformPoint(LocalBoundsCenter);
+        }
 
         public bool ApplyOil(float amount = 0.35f)
         {
@@ -167,6 +184,7 @@ namespace Horology
         {
             _renderers.Clear();
             GetComponentsInChildren(true, _renderers);
+            _hasLocalBoundsCenter = false;
         }
 
         internal void SetCollidersEnabled(bool enabled)
@@ -250,7 +268,8 @@ namespace Horology
             if (_isDragging)
             {
                 float dragLerp = 1.0f - Mathf.Exp(-24.0f * Time.deltaTime);
-                transform.position = Vector3.Lerp(transform.position, _dragWorldTarget, dragLerp);
+                Vector3 targetRootPos = _dragWorldTarget - transform.TransformVector(LocalBoundsCenter);
+                transform.position = Vector3.Lerp(transform.position, targetRootPos, dragLerp);
                 return;
             }
 
@@ -321,6 +340,61 @@ namespace Horology
             {
                 transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.identity, dt * 12.0f);
             }
+        }
+
+        private void RecalculateLocalBoundsCenter()
+        {
+            Transform root = transform;
+            MeshFilter[] filters = GetComponentsInChildren<MeshFilter>(true);
+
+            Vector3 weightedSum = Vector3.zero;
+            float totalVolume = 0.0f;
+            Bounds fallbackBounds = default;
+            bool hasBounds = false;
+
+            for (int i = 0; i < filters.Length; i++)
+            {
+                MeshFilter mf = filters[i];
+                if (mf == null || mf.sharedMesh == null) continue;
+
+                MeshRenderer mr = mf.GetComponent<MeshRenderer>();
+                if (mr != null && !mr.enabled) continue;
+
+                Bounds meshBounds = mf.sharedMesh.bounds;
+                Matrix4x4 toPart = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+
+                Vector3 localCenter = toPart.MultiplyPoint3x4(meshBounds.center);
+                Vector3 size = meshBounds.size;
+                Vector3 axisX = toPart.MultiplyVector(new Vector3(size.x, 0.0f, 0.0f));
+                Vector3 axisY = toPart.MultiplyVector(new Vector3(0.0f, size.y, 0.0f));
+                Vector3 axisZ = toPart.MultiplyVector(new Vector3(0.0f, 0.0f, size.z));
+                float volume = axisX.magnitude * axisY.magnitude * axisZ.magnitude;
+
+                if (volume > 1e-8f)
+                {
+                    weightedSum += localCenter * volume;
+                    totalVolume += volume;
+                }
+
+                if (!hasBounds)
+                {
+                    fallbackBounds = new Bounds(localCenter, Vector3.zero);
+                    hasBounds = true;
+                }
+                else
+                {
+                    fallbackBounds.Encapsulate(localCenter);
+                }
+            }
+
+            if (totalVolume > 1e-8f)
+                _localBoundsCenter = weightedSum / totalVolume;
+            else if (hasBounds)
+                _localBoundsCenter = fallbackBounds.center;
+            else
+                _localBoundsCenter = Vector3.zero;
+
+            _hasLocalBoundsCenter = true;
         }
     }
 }

@@ -111,9 +111,8 @@ namespace Horology
                 if (kb.digit1Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Hand); RefreshSlotOutlines(_hoveredSlot); }
                 if (kb.digit2Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Screwdriver); RefreshSlotOutlines(_hoveredSlot); }
                 if (kb.digit3Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Tweezers); RefreshSlotOutlines(_hoveredSlot); }
-                if (kb.digit4Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.HandPuller); RefreshSlotOutlines(_hoveredSlot); }
-                if (kb.digit5Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Oiler); RefreshSlotOutlines(_hoveredSlot); }
-                if (kb.digit6Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.MagnifyingGlass); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit4Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Oiler); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit5Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.MagnifyingGlass); RefreshSlotOutlines(_hoveredSlot); }
             }
 
             if (kb.escapeKey.wasPressedThisFrame)
@@ -438,7 +437,7 @@ namespace Horology
             _draggedPart = part;
             _dragSnapSlot = null;
 
-            Vector3 startWorld = GetDragWorldPoint(ray, part.transform.position);
+            Vector3 startWorld = GetDragWorldPoint(ray, part.GetWorldBoundsCenter());
             _draggedPart.BeginDrag(startWorld);
             ApplyRenderersTint(_draggedPart.Renderers, _heldPartTint);
             _tools?.HeldTool?.SetPinching(true);
@@ -455,7 +454,7 @@ namespace Horology
                 return true;
             }
 
-            Vector3 cursorWorld = GetDragWorldPoint(ray, _draggedPart.transform.position);
+            Vector3 cursorWorld = GetDragWorldPoint(ray, _draggedPart.GetWorldBoundsCenter());
             WatchSlot targetSlot = FindBestSnapSlot(_draggedPart, ray, cursorWorld);
 
             if (_dragSnapSlot != targetSlot)
@@ -467,8 +466,9 @@ namespace Horology
             Vector3 displayWorld = cursorWorld;
             if (_dragSnapSlot != null && _ctrl != null)
             {
-                Vector3 slotWorld = _ctrl.transform.TransformPoint(_dragSnapSlot.InstalledPos);
-                displayWorld = Vector3.Lerp(cursorWorld, slotWorld, 0.72f);
+                Vector3 installedCenterLocal = _dragSnapSlot.InstalledPos + (_dragSnapSlot.InstalledRot * _draggedPart.LocalBoundsCenter);
+                Vector3 slotCenterWorld = _ctrl.transform.TransformPoint(installedCenterLocal);
+                displayWorld = Vector3.Lerp(cursorWorld, slotCenterWorld, 0.72f);
             }
 
             _draggedPart.UpdateDragWorldPosition(displayWorld);
@@ -574,9 +574,11 @@ namespace Horology
                 if (slot == null || slot.IsOccupied || !slot.AcceptsSpec(part.Spec)) continue;
                 if (!slot.CanInstall(part, ActiveTool, ToolCatalog, out _, out _, out _)) continue;
 
-                float dx = localCursor.x - slot.InstalledPos.x;
-                float dy = localCursor.y - slot.InstalledPos.y;
+                Vector3 slotCenter = slot.InstalledPos + (slot.InstalledRot * part.LocalBoundsCenter);
+                float dx = localCursor.x - slotCenter.x;
+                float dy = localCursor.y - slotCenter.y;
                 float distSq = dx * dx + dy * dy;
+
                 if (distSq < bestDistSq)
                 {
                     bestDistSq = distSq;

@@ -17,6 +17,8 @@ namespace Horology
         [Header("Audio")]
         [SerializeField] private WatchAudioProfileSO _audioProfile;
 
+        public WatchDiagnosticReport InitialReport { get; private set; }
+
         private struct BodySlotBinding
         {
             public RotationalBody Body;
@@ -104,6 +106,72 @@ namespace Horology
             }
         }
 
+        public bool SetManualError(
+            string slotOrPartName,
+            WatchFaultKind faultKind,
+            float missingToothAngle = 0.0f,
+            float missingToothHalfArc = 0.58f)
+        {
+            if (faultKind == WatchFaultKind.LooseDebris)
+            {
+                WatchDebrisSystem debris = GetComponent<WatchDebrisSystem>();
+                if (debris == null) return false;
+                debris.CreateDebrisShard(new Vector3(0.0f, 0.0f, _sim.MainplateZ - 0.02f), 0.065f, 0.013f, "ManualLoose");
+                return true;
+            }
+
+            if (faultKind == WatchFaultKind.JammedByDebris)
+            {
+                if (!TryFindSlotOrPart(slotOrPartName, out WatchSlot slot, out _)) return false;
+                if (slot == null || slot.LinkedBody == null) return false;
+
+                WatchDebrisSystem debris = GetComponent<WatchDebrisSystem>();
+                return debris != null && debris.SpawnDebrisOnBody(slot.LinkedBody);
+            }
+
+            PartDamageKind damage = faultKind switch
+            {
+                WatchFaultKind.MissingTeeth => PartDamageKind.MissingTeeth,
+                WatchFaultKind.SnappedSpring => PartDamageKind.SnappedSpring,
+                WatchFaultKind.BentPivot => PartDamageKind.BentPivot,
+                WatchFaultKind.DryBearing => PartDamageKind.DryBearing,
+                _ => PartDamageKind.LooseMechanism
+            };
+
+            return SetManualDamage(slotOrPartName, damage, missingToothAngle, missingToothHalfArc);
+        }
+
+        public bool SetManualDamage(
+            string slotOrPartName,
+            PartDamageKind damageKind,
+            float missingToothAngle = 0.0f,
+            float missingToothHalfArc = 0.58f)
+        {
+            if (!TryFindSlotOrPart(slotOrPartName, out _, out WatchPart part) || part == null)
+            {
+                Debug.LogWarning($"[WatchController] Could not find slot or part '{slotOrPartName}' to apply {damageKind}.");
+                return false;
+            }
+
+            if (damageKind == PartDamageKind.None)
+            {
+                part.ClearDamage();
+                return true;
+            }
+
+            part.SetDamage(damageKind, missingToothAngle, missingToothHalfArc);
+            return true;
+        }
+
+        public bool ClearManualDamage(string slotOrPartName)
+        {
+            if (!TryFindSlotOrPart(slotOrPartName, out _, out WatchPart part) || part == null)
+                return false;
+
+            part.ClearDamage();
+            return true;
+        }
+
         public RotationalBody AddBody(string bodyName, float inertia, float viscousDamping, float dryFriction)
         {
             RotationalBody body = new RotationalBody(bodyName, inertia, viscousDamping, dryFriction);
@@ -175,6 +243,39 @@ namespace Horology
             UpdateTelemetry();
         }
 
+        private bool TryFindSlotOrPart(string slotOrPartName, out WatchSlot foundSlot, out WatchPart foundPart)
+        {
+            foundSlot = null;
+            foundPart = null;
+            if (string.IsNullOrEmpty(slotOrPartName)) return false;
+
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                WatchSlot slot = _slots[i];
+                if (slot == null) continue;
+                if (string.Equals(slot.SlotName, slotOrPartName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    foundSlot = slot;
+                    foundPart = slot.InstalledPart;
+                    return true;
+                }
+            }
+
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                WatchPart part = _parts[i];
+                if (part == null) continue;
+                if (string.Equals(part.PartName, slotOrPartName, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    foundPart = part;
+                    foundSlot = part.CurrentSlot;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void SyncBodyTransforms()
         {
             for (int i = 0; i < _syncedSlots.Count; i++)
@@ -244,6 +345,17 @@ namespace Horology
         private void HandleSlotBlocked(WatchSlot slot)
         {
             _audio?.PlayPartBlocked();
+        }
+
+        public WatchDiagnosticReport EvaluateDiagnostics(WatchComplaintCatalogSO catalog = null)
+        {
+            return WatchDiagnostics.Analyze(this, catalog);
+        }
+
+        public WatchDiagnosticReport CaptureInitialDiagnostics(WatchComplaintCatalogSO catalog = null)
+        {
+            InitialReport = WatchDiagnostics.Analyze(this, catalog);
+            return InitialReport;
         }
     }
 }

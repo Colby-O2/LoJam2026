@@ -31,7 +31,7 @@ namespace Horology
             {
                 PartDamageKind.MissingTeeth => "Gear teeth sheared off — drag Spare Teeth with Tweezers [3] to repair",
                 PartDamageKind.BentPivot => "Arbor bent off-axis — Right-click with Tweezers [3] to straighten",
-                PartDamageKind.DryBearing => "Pivot starved of oil — high friction (apply Oiler [5] to fix)",
+                PartDamageKind.DryBearing => "Pivot starved of oil — high friction (apply Oiler [4] to fix)",
                 PartDamageKind.SnappedSpring => "Spring fractured — drag Spare Springs with Tweezers [3] to repair",
                 PartDamageKind.LooseMechanism => "Retaining screw backed out — Right-click with Screwdriver [2] to tighten",
                 _ => string.Empty

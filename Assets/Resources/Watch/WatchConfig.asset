@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8708d1035f5720141b746ee16d2588f4, type: 3}
   m_Name: WatchConfig
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchConfigSO
-  _type: 0
+  _type: 1
   _seed: 1510
   _intermediateWheels: 2
   _panelCount: 3
@@ -33,7 +33,7 @@ MonoBehaviour:
   _initialAlarmHours: 0.25
   _alarmSnoozeMinutes: 15
   _alarmArmedByDefault: 1
-  _brokenPartCount: 0
+  _brokenPartCount: 5
   _caseColor: {r: 0.38, g: 0.4, b: 0.44, a: 1}
   _plateColor: {r: 0.17, g: 0.18, b: 0.21, a: 1}
   _bridgeColor: {r: 0.46, g: 0.48, b: 0.52, a: 1}

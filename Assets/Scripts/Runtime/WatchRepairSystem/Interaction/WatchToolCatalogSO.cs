@@ -108,12 +108,12 @@ namespace Horology
                 },
                 new ToolDefinition
                 {
-                    ToolType = WatchToolType.HandPuller,
-                    DisplayName = "Hand Puller",
+                    ToolType = WatchToolType.Oiler,
+                    DisplayName = "Precision Oiler",
                     HotkeyLabel = "4",
-                    Description = "Safely lifts and seats press-fit watch hands on the center arbor.",
-                    AccentColor = new Color(0.26f, 0.54f, 0.78f, 1.0f),
-                    HoldEulerOffset = new Vector3(-15.0f, 8.0f, -18.0f)
+                    Description = "Applies horological oil to gears, jewels, and escapement parts to reduce friction.",
+                    AccentColor = new Color(0.20f, 0.66f, 0.52f, 1.0f),
+                    HoldEulerOffset = new Vector3(-18.0f, 14.0f, -24.0f)
                 },
                 new ToolDefinition
                 {
@@ -123,15 +123,6 @@ namespace Horology
                     Description = "Secondary tool. Magnifies internals and reveals condition, speed, and oil while using other tools.",
                     AccentColor = new Color(0.80f, 0.64f, 0.28f, 1.0f),
                     HoldEulerOffset = new Vector3(0.0f, 0.0f, 138.0f)
-                },
-                new ToolDefinition
-                {
-                    ToolType = WatchToolType.Oiler,
-                    DisplayName = "Precision Oiler",
-                    HotkeyLabel = "6",
-                    Description = "Applies horological oil to gears, jewels, and escapement parts to reduce friction.",
-                    AccentColor = new Color(0.20f, 0.66f, 0.52f, 1.0f),
-                    HoldEulerOffset = new Vector3(-18.0f, 14.0f, -24.0f)
                 }
             };
 
@@ -144,8 +135,8 @@ namespace Horology
                 new PartToolRule { Kind = WatchPartKind.Screw, RemoveTool = WatchToolType.Screwdriver, InstallTool = WatchToolType.Screwdriver },
                 new PartToolRule { Kind = WatchPartKind.HandCap, RemoveTool = WatchToolType.Screwdriver, InstallTool = WatchToolType.Screwdriver },
 
-                new PartToolRule { Kind = WatchPartKind.Hand, RemoveTool = WatchToolType.HandPuller, InstallTool = WatchToolType.HandPuller },
-                new PartToolRule { Kind = WatchPartKind.AlarmHand, RemoveTool = WatchToolType.HandPuller, InstallTool = WatchToolType.HandPuller },
+                new PartToolRule { Kind = WatchPartKind.Hand, RemoveTool = WatchToolType.Tweezers, InstallTool = WatchToolType.Tweezers },
+                new PartToolRule { Kind = WatchPartKind.AlarmHand, RemoveTool = WatchToolType.Tweezers, InstallTool = WatchToolType.Tweezers},
 
                 new PartToolRule { Kind = WatchPartKind.Gear, RemoveTool = WatchToolType.Tweezers, InstallTool = WatchToolType.Tweezers },
                 new PartToolRule { Kind = WatchPartKind.WindingGear, RemoveTool = WatchToolType.Tweezers, InstallTool = WatchToolType.Tweezers },

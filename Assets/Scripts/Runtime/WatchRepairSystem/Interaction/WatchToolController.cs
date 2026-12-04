@@ -8,7 +8,6 @@ namespace Horology
         [Header("Available Tools")]
         [SerializeField] private bool _enableScrewdriver = true;
         [SerializeField] private bool _enableTweezers = true;
-        [SerializeField] private bool _enableHandPuller = true;
         [SerializeField] private bool _enableMagnifyingGlass = true;
         [SerializeField] private bool _enableOiler = true;
 
@@ -94,7 +93,6 @@ namespace Horology
             _disabledTools.Clear();
             _disabledTools.Add(WatchToolType.Screwdriver);
             _disabledTools.Add(WatchToolType.Tweezers);
-            _disabledTools.Add(WatchToolType.HandPuller);
             _disabledTools.Add(WatchToolType.MagnifyingGlass);
             _disabledTools.Add(WatchToolType.Oiler);
 
@@ -108,7 +106,6 @@ namespace Horology
 
             _enableScrewdriver = IsToolEnabled(WatchToolType.Screwdriver);
             _enableTweezers = IsToolEnabled(WatchToolType.Tweezers);
-            _enableHandPuller = IsToolEnabled(WatchToolType.HandPuller);
             _enableMagnifyingGlass = IsToolEnabled(WatchToolType.MagnifyingGlass);
             _enableOiler = IsToolEnabled(WatchToolType.Oiler);
 
@@ -224,7 +221,6 @@ namespace Horology
             _disabledTools.Clear();
             if (!_enableScrewdriver) _disabledTools.Add(WatchToolType.Screwdriver);
             if (!_enableTweezers) _disabledTools.Add(WatchToolType.Tweezers);
-            if (!_enableHandPuller) _disabledTools.Add(WatchToolType.HandPuller);
             if (!_enableMagnifyingGlass) _disabledTools.Add(WatchToolType.MagnifyingGlass);
             if (!_enableOiler) _disabledTools.Add(WatchToolType.Oiler);
         }
@@ -235,7 +231,6 @@ namespace Horology
             {
                 case WatchToolType.Screwdriver: _enableScrewdriver = enabled; break;
                 case WatchToolType.Tweezers: _enableTweezers = enabled; break;
-                case WatchToolType.HandPuller: _enableHandPuller = enabled; break;
                 case WatchToolType.MagnifyingGlass: _enableMagnifyingGlass = enabled; break;
                 case WatchToolType.Oiler: _enableOiler = enabled; break;
             }
@@ -297,7 +292,6 @@ namespace Horology
             {
                 WatchToolType.Screwdriver,
                 WatchToolType.Tweezers,
-                WatchToolType.HandPuller,
                 WatchToolType.Oiler,
                 WatchToolType.MagnifyingGlass
             };

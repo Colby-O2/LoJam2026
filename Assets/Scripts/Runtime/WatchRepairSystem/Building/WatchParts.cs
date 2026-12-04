@@ -7,6 +7,7 @@ namespace Horology
     {
         private static readonly Dictionary<Color32, Material> _materialCache = new Dictionary<Color32, Material>();
         private static Shader _cachedShader;
+        private static Mesh _cylinderMesh;
 
         public static Material GetOrCreateMaterial(Color color)
         {
@@ -43,6 +44,15 @@ namespace Horology
 
             _materialCache[key] = mat;
             return mat;
+        }
+
+        private static Mesh GetCylinderMesh()
+        {
+            if (_cylinderMesh != null) return _cylinderMesh;
+            GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            _cylinderMesh = temp.GetComponent<MeshFilter>().sharedMesh;
+            Object.Destroy(temp);
+            return _cylinderMesh;
         }
 
         private static void ConfigureTransparentMaterial(Material mat)
@@ -316,6 +326,15 @@ namespace Horology
                 Color.red, "ImpulseJewel",
                 keepCollider: false
             );
+
+            GameObject hitDisk = new GameObject("BalanceHitArea");
+            hitDisk.transform.SetParent(parent, false);
+            hitDisk.transform.localPosition = Vector3.zero;
+            hitDisk.transform.localRotation = Quaternion.Euler(90.0f, 0.0f, 0.0f);
+            hitDisk.transform.localScale = new Vector3(radius * 2.0f, layerSpacing * 0.12f, radius * 2.0f);
+
+            MeshCollider hitCol = hitDisk.AddComponent<MeshCollider>();
+            hitCol.sharedMesh = GetCylinderMesh();
         }
 
         public static Transform BuildHand(

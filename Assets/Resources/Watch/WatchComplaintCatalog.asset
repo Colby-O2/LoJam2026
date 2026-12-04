@@ -1,0 +1,411 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed3f876fa796ae74fb42715551c5741d, type: 3}
+  m_Name: WatchComplaintCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchComplaintCatalogSO
+  _rules:
+  - Subsystem: 0
+    FaultKind: 1
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 0
+    Priority: 100
+    ComplaintVariants:
+    - "Won't hold a wind or run at all\u2014the mainspring feels completely slack."
+  - Subsystem: 0
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 0
+    Priority: 100
+    ComplaintVariants:
+    - Movement seized up completely and stopped ticking.
+  - Subsystem: 0
+    FaultKind: 0
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 2
+    Priority: 85
+    ComplaintVariants:
+    - Stops randomly or loses power mid-run before briefly catching again.
+  - Subsystem: 0
+    FaultKind: 3
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 75
+    ComplaintVariants:
+    - Runs sluggishly and loses time, occasionally stalling out.
+  - Subsystem: 0
+    FaultKind: 2
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 75
+    ComplaintVariants:
+    - Runs sluggishly and loses time, occasionally stalling out.
+  - Subsystem: 1
+    FaultKind: 1
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 0
+    Priority: 100
+    ComplaintVariants:
+    - Stopped ticking altogether, no steady beat can be heard.
+  - Subsystem: 1
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 90
+    ComplaintVariants:
+    - Ticking has grown weak and irregular, and quickly dies out.
+  - Subsystem: 1
+    FaultKind: 2
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 80
+    ComplaintVariants:
+    - Keeps erratic time with an uneven tick and frequent stalls.
+  - Subsystem: 1
+    FaultKind: 3
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 80
+    ComplaintVariants:
+    - Keeps erratic time with an uneven tick and frequent stalls.
+  - Subsystem: 2
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 3
+    Priority: 85
+    ComplaintVariants:
+    - Movement still ticks, but the hands slip, stall, or fail to keep up.
+  - Subsystem: 2
+    FaultKind: 0
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 3
+    Priority: 85
+    ComplaintVariants:
+    - Movement still ticks, but the hands slip, stall, or fail to keep up.
+  - Subsystem: 2
+    FaultKind: 2
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 70
+    ComplaintVariants:
+    - Hands drag and fall behind the correct time.
+  - Subsystem: 2
+    FaultKind: 3
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 70
+    ComplaintVariants:
+    - Hands drag and fall behind the correct time.
+  - Subsystem: 3
+    FaultKind: 4
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 4
+    Priority: 80
+    ComplaintVariants:
+    - Crown feels loose and won't wind the watch reliably.
+  - Subsystem: 3
+    FaultKind: 4
+    SlotNameFilter: Crown
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 1
+    ExcludedWatchType: 3
+    Symptom: 5
+    Priority: 65
+    ComplaintVariants:
+    - Pulling out the crown feels loose when trying to set the time.
+  - Subsystem: 3
+    FaultKind: 0
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 4
+    Priority: 80
+    ComplaintVariants:
+    - Crown resists, slips, or fails to wind up the mainspring.
+  - Subsystem: 3
+    FaultKind: 2
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 4
+    Priority: 80
+    ComplaintVariants:
+    - Crown resists, slips, or fails to wind up the mainspring.
+  - Subsystem: 3
+    FaultKind: 3
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 4
+    Priority: 80
+    ComplaintVariants:
+    - Crown resists, slips, or fails to wind up the mainspring.
+  - Subsystem: 3
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 4
+    Priority: 80
+    ComplaintVariants:
+    - Crown is jammed and won't wind up the mainspring.
+  - Subsystem: 4
+    FaultKind: 0
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 5
+    Priority: 70
+    ComplaintVariants:
+    - Hands slip or won't respond properly when setting the time.
+  - Subsystem: 4
+    FaultKind: 2
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 5
+    Priority: 70
+    ComplaintVariants:
+    - Hands slip or won't respond properly when setting the time.
+  - Subsystem: 4
+    FaultKind: 3
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 5
+    Priority: 70
+    ComplaintVariants:
+    - Crown feels stiff when trying to set the time.
+  - Subsystem: 4
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 5
+    Priority: 70
+    ComplaintVariants:
+    - Hands won't move when trying to set the time.
+  - Subsystem: 5
+    FaultKind: 4
+    SlotNameFilter: Set
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm dial won't set smoothly to the desired time.
+  - Subsystem: 5
+    FaultKind: 4
+    SlotNameFilter: Crown
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm crown feels loose and won't set the alarm.
+  - Subsystem: 5
+    FaultKind: 0
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm fails to ring reliably when the set time is reached.
+  - Subsystem: 5
+    FaultKind: 2
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm fails to ring reliably when the set time is reached.
+  - Subsystem: 5
+    FaultKind: 3
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm fails to ring reliably when the set time is reached.
+  - Subsystem: 5
+    FaultKind: 4
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm fails to ring reliably when the set time is reached.
+  - Subsystem: 5
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 6
+    Priority: 70
+    ComplaintVariants:
+    - Alarm mechanism is jammed and won't trigger.
+  - Subsystem: 6
+    FaultKind: 4
+    SlotNameFilter: Reset
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 7
+    Priority: 75
+    ComplaintVariants:
+    - Stopwatch reset pusher fails to snap the hands back cleanly.
+  - Subsystem: 6
+    FaultKind: 4
+    SlotNameFilter: Hammer
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 7
+    Priority: 75
+    ComplaintVariants:
+    - Stopwatch reset hammer fails to snap the hands back cleanly.
+  - Subsystem: 6
+    FaultKind: 4
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 7
+    Priority: 75
+    ComplaintVariants:
+    - Stopwatch start/stop pusher feels jammed or unresponsive.
+  - Subsystem: 6
+    FaultKind: 5
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 7
+    Priority: 75
+    ComplaintVariants:
+    - Stopwatch mechanism is jammed and unresponsive.
+  - Subsystem: 7
+    FaultKind: 6
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 8
+    Priority: 40
+    ComplaintVariants:
+    - A faint rattling sound can be heard inside the case when tilted.
+  - Subsystem: 7
+    FaultKind: 4
+    SlotNameFilter: 
+    RestrictWatchType: 0
+    RequiredWatchType: 0
+    ExcludeWatchType: 0
+    ExcludedWatchType: 0
+    Symptom: 1
+    Priority: 50
+    ComplaintVariants:
+    - External controls feel loose or inconsistent during use.

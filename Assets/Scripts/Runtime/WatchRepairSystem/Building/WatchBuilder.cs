@@ -819,6 +819,11 @@ namespace Horology
                     continue;
                 }
 
+                if (slot.SlotName == "HourWheel" || slot.SlotName == "HourReduction")
+                {
+                    continue;
+                }
+
                 candidates.Add(slot);
             }
 

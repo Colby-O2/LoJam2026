@@ -248,7 +248,7 @@ namespace Horology
             {
                 float u = 1.0f - (_useAnimTimer / _useAnimDuration);
                 float dip = Mathf.Sin(u * Mathf.PI);
-                targetPos.z += (_toolType == WatchToolType.HandPuller ? -0.10f : 0.06f) * dip * _heldScale;
+                targetPos.z += 0.06f * dip * _heldScale;
             }
 
             Vector3 prevPos = transform.localPosition;

@@ -67,6 +67,102 @@ namespace Horology
             }
         }
 
+        public bool SpawnDebrisOnBody(RotationalBody targetBody)
+        {
+            if (_ctrl == null || targetBody == null || !targetBody.IsInstalled) return false;
+
+            WatchSimulation sim = _ctrl.Sim;
+
+            for (int i = 0; i < sim.Meshes.Count; i++)
+            {
+                GearMeshConstraint m = sim.Meshes[i];
+                if (m.GearA != targetBody && m.GearB != targetBody) continue;
+                if (m.ColliderA == null || m.ColliderB == null) continue;
+
+                float dx = m.ColliderB.X - m.ColliderA.X;
+                float dy = m.ColliderB.Y - m.ColliderA.Y;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                if (dist < 0.001f) continue;
+
+                float ux = dx / dist;
+                float uy = dy / dist;
+                float rA = m.ColliderA.PitchRadius;
+                float rB = m.ColliderB.PitchRadius;
+                float mz = 0.5f * (m.ColliderA.Z + m.ColliderB.Z);
+
+                float rDebris = Mathf.Clamp(Mathf.Min(rA, rB) * 0.28f, 0.055f, 0.085f);
+                float halfThick = Mathf.Min(m.ColliderA.HalfThickness, m.ColliderB.HalfThickness) * 0.90f;
+
+                float dA = m.ColliderA.RootRadius + rDebris * 0.98f;
+                float dB = m.ColliderB.RootRadius + rDebris * 0.98f;
+                if (dA + dB <= dist + 0.005f)
+                {
+                    float bump = (dist + 0.015f - (dA + dB)) * 0.5f;
+                    dA += bump;
+                    dB += bump;
+                }
+
+                float along = (dA * dA - dB * dB + dist * dist) / (2.0f * dist);
+                float jawOffset = Mathf.Sqrt(Mathf.Max(0.0f, dA * dA - along * along));
+                float omega = m.GearA != null ? m.GearA.AngularVelocity : 1.0f;
+                float side = omega >= 0.0f ? -1.0f : 1.0f;
+
+                Vector3 pos = new Vector3(
+                    m.ColliderA.X + ux * along - uy * (side * jawOffset),
+                    m.ColliderA.Y + uy * along + ux * (side * jawOffset),
+                    mz
+                );
+
+                CreateDebrisShard(pos, rDebris, halfThick, $"ManualJaw:{targetBody.Name}");
+                return true;
+            }
+
+            for (int i = 0; i < sim.GearColliders.Count; i++)
+            {
+                GearCollider col = sim.GearColliders[i];
+                if (col == null || col.Body != targetBody || !col.IsActive) continue;
+
+                const float rDebris = 0.070f;
+                float halfThick = col.HalfThickness * 0.90f;
+                float rimR = col.RootRadius + rDebris * 0.95f;
+                Vector3 pos = new Vector3(col.X + Mathf.Cos(0.65f) * rimR, col.Y + Mathf.Sin(0.65f) * rimR, col.Z);
+
+                CreateDebrisShard(pos, rDebris, halfThick, $"ManualRim:{targetBody.Name}");
+                return true;
+            }
+
+            return false;
+        }
+
+        public void CreateDebrisShard(Vector3 localPos, float radius, float halfThick, string spotKind = "Manual")
+        {
+            if (_ctrl == null) return;
+
+            float spawnZ = Mathf.Min(localPos.z, _ctrl.Sim.MainplateZ - halfThick - 0.002f);
+            DebrisBody d = new DebrisBody("BoneShard", localPos.x, localPos.y, spawnZ, radius, 0.03f, halfThick);
+            _ctrl.Sim.Debris.Add(d);
+
+            float diameter = d.Radius * 2.0f;
+            GameObject obj = WatchParts.CreatePrimitive(
+                transform, PrimitiveType.Sphere,
+                new Vector3(d.X, d.Y, d.Z),
+                Quaternion.identity,
+                new Vector3(diameter, diameter, d.HalfThickness * 2.0f),
+                _debrisColor, $"DebrisShard_{_ctrl.Sim.Debris.Count}",
+                keepCollider: true
+            );
+
+            SphereCollider sc = obj.GetComponent<SphereCollider>();
+            if (sc != null) sc.radius = 0.85f;
+
+            WatchDebrisItem item = obj.AddComponent<WatchDebrisItem>();
+            item.Bind(d);
+            _items.Add(item);
+
+            _ctrl.Audio?.PlayDebrisSpawn();
+            Debug.Log($"Spawned debris #{_ctrl.Sim.Debris.Count} [{spotKind}] at ({d.X:F3}, {d.Y:F3}, {d.Z:F3}) r={d.Radius:F3} hz={d.HalfThickness:F3}");
+        }
+
         public void CollectTrapSpots()
         {
             if (_ctrl == null) return;
