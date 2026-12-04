@@ -74,8 +74,8 @@ namespace Horology
 
             float xMin = Mathf.Min(bl.x, tr.x);
             float yMin = Mathf.Min(bl.y, tr.y);
-            float width = Mathf.Max(0.25f, Mathf.Abs(tr.x - bl.x));
-            float height = Mathf.Max(0.25f, Mathf.Abs(tr.y - bl.y));
+            float width = Mathf.Max(0.001f, Mathf.Abs(tr.x - bl.x));
+            float height = Mathf.Max(0.001f, Mathf.Abs(tr.y - bl.y));
             return new Rect(xMin, yMin, width, height);
         }
 

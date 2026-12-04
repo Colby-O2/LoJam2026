@@ -351,7 +351,8 @@ namespace Horology
             Vector3 toolLocal = transform.InverseTransformPoint(cursorWorld);
             if (_tools?.HeldTool != null)
             {
-                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(toolLocal, cam, 1.15f));
+                float toolMargin = 1.15f * Mathf.Clamp(_tools.HeldTool.HeldScale, 0.15f, 1.0f);
+                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(toolLocal, cam, toolMargin));
                 _tools.HeldTool.SetPinching(true);
             }
             if (_tools?.HeldMagnifier != null)
@@ -475,7 +476,8 @@ namespace Horology
             Vector3 toolLocal = transform.InverseTransformPoint(displayWorld);
             if (_tools?.HeldTool != null)
             {
-                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(toolLocal, cam, 1.15f));
+                float toolMargin = 1.15f * Mathf.Clamp(_tools.HeldTool.HeldScale, 0.15f, 1.0f);
+                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(toolLocal, cam, toolMargin));
                 _tools.HeldTool.SetPinching(true);
             }
             if (_tools?.HeldMagnifier != null)
@@ -708,8 +710,8 @@ namespace Horology
 
             if (_tools.HeldTool != null)
             {
-                Vector3 toolPos = ClampAwayFromCamera(localPos, cam, 1.15f);
-                _tools.HeldTool.UpdateHeldTarget(toolPos);
+                float toolMargin = 1.15f * Mathf.Clamp(_tools.HeldTool.HeldScale, 0.15f, 1.0f);
+                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(localPos, cam, toolMargin));
                 _tools.HeldTool.SetPinching(_grabbedDebris != null || _draggedPart != null || _draggedSupply != null);
             }
 
@@ -954,13 +956,13 @@ namespace Horology
             }
         }
 
-        private float GetMagnifierSafeZ()
+        private float GetMagnifierSafeZ(float magLift)
         {
-            float safeZ = _tools != null ? _tools.BenchSurfaceZ - 0.34f : -0.40f;
+            float safeZ = _tools != null ? _tools.BenchSurfaceZ - magLift : -magLift;
             if (_ctrl != null)
             {
                 Vector3 watchFrontWorld = _ctrl.transform.TransformPoint(new Vector3(0.0f, 0.0f, _ctrl.Sim.DialZ - 0.15f));
-                float watchFrontLocalZ = transform.InverseTransformPoint(watchFrontWorld).z - 0.34f;
+                float watchFrontLocalZ = transform.InverseTransformPoint(watchFrontWorld).z - magLift;
                 safeZ = Mathf.Min(safeZ, watchFrontLocalZ);
             }
             return safeZ;
@@ -970,8 +972,10 @@ namespace Horology
         {
             if (_tools?.HeldMagnifier == null) return;
 
-            float magZ = Mathf.Min(localPos.z - 0.34f, GetMagnifierSafeZ());
-            Vector3 magPos = ClampAwayFromCamera(new Vector3(localPos.x, localPos.y, magZ), cam, 0.65f);
+            float scaleRatio = Mathf.Clamp(_tools.HeldMagnifier.HeldScale / 1.85f, 0.15f, 1.0f);
+            float magLift = 0.34f * scaleRatio;
+            float magZ = Mathf.Min(localPos.z - magLift, GetMagnifierSafeZ(magLift));
+            Vector3 magPos = ClampAwayFromCamera(new Vector3(localPos.x, localPos.y, magZ), cam, 0.65f * scaleRatio);
             _tools.HeldMagnifier.UpdateHeldTarget(magPos);
         }
 

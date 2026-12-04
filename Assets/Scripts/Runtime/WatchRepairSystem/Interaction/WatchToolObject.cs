@@ -42,6 +42,8 @@ namespace Horology
 
         public WatchToolType ToolType => _toolType;
         public bool IsHeld => _isHeld;
+        public float RackScale => _rackScale;
+        public float HeldScale => _heldScale;
         public IReadOnlyList<MeshRenderer> Renderers => _renderers;
 
         public void Initialize(
@@ -57,8 +59,15 @@ namespace Horology
             _watchRoot = watchRoot;
             _rackLocalPos = rackLocalPos;
             _rackLocalRot = rackLocalRot;
-            _rackScale = Mathf.Clamp(rackScale, 0.45f, 1.0f);
-            _heldScale = _toolType == WatchToolType.MagnifyingGlass ? MagnifierHeldScale : 1.0f;
+            _rackScale = Mathf.Clamp(rackScale, 0.02f, 1.0f);
+            float heldRatio = _toolType == WatchToolType.MagnifyingGlass
+                ? (MagnifierHeldScale / 0.82f)
+                : (1.0f / 0.82f);
+            _heldScale = Mathf.Clamp(
+                _rackScale * heldRatio,
+                0.04f,
+                _toolType == WatchToolType.MagnifyingGlass ? MagnifierHeldScale : 1.0f
+            );
             _holdEulerOffset = holdEulerOffset;
             _refs = refs;
 
@@ -141,7 +150,7 @@ namespace Horology
 
             _lensCamera = camObj.AddComponent<Camera>();
             _lensCamera.orthographic = true;
-            _lensCamera.orthographicSize = Mathf.Max(0.10f, (_refs.LensRadius * _heldScale) / MagnifierZoom);
+            _lensCamera.orthographicSize = Mathf.Max(0.01f, (_refs.LensRadius * _heldScale) / MagnifierZoom);
             _lensCamera.nearClipPlane = 0.01f;
             _lensCamera.farClipPlane = 20.0f;
             _lensCamera.clearFlags = CameraClearFlags.SolidColor;
@@ -206,13 +215,13 @@ namespace Horology
 
             if (_isReturning)
             {
-                Vector3 dropPos = _rackLocalPos + new Vector3(0.0f, 0.0f, -0.14f);
+                Vector3 dropPos = _rackLocalPos + new Vector3(0.0f, 0.0f, -0.14f * _rackScale);
                 float k = 1.0f - Mathf.Exp(-18.0f * dt);
                 transform.localPosition = Vector3.Lerp(transform.localPosition, dropPos, k);
                 transform.localRotation = Quaternion.Slerp(transform.localRotation, _rackLocalRot, k);
                 transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * _rackScale, k);
 
-                if (Vector3.Distance(transform.localPosition, dropPos) < 0.04f)
+                if (Vector3.Distance(transform.localPosition, dropPos) < Mathf.Max(0.005f, 0.04f * _rackScale))
                 {
                     _isReturning = false;
                     transform.localPosition = dropPos;
@@ -239,7 +248,7 @@ namespace Horology
             {
                 float u = 1.0f - (_useAnimTimer / _useAnimDuration);
                 float dip = Mathf.Sin(u * Mathf.PI);
-                targetPos.z += (_toolType == WatchToolType.HandPuller ? -0.10f : 0.06f) * dip;
+                targetPos.z += (_toolType == WatchToolType.HandPuller ? -0.10f : 0.06f) * dip * _heldScale;
             }
 
             Vector3 prevPos = transform.localPosition;

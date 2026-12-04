@@ -256,7 +256,7 @@ namespace Horology
             Transform wbRoot = transform;
             Rect rack = surface.GetRegionLocalRect(wbRoot, cam, _rackUMin, _rackUMax, _rackVMin, _rackVMax, out float matSurfaceZ);
             BenchSurfaceZ = matSurfaceZ;
-            const float matThick = 0.08f;
+            float matThick = Mathf.Clamp(rack.height * 0.05f, 0.006f, 0.08f);
 
             GameObject matObj = WatchParts.CreatePrimitive(
                 wbRoot, PrimitiveType.Cube,
@@ -302,9 +302,12 @@ namespace Horology
                 WatchToolType.MagnifyingGlass
             };
 
-            float slotSpacing = Mathf.Min(toolRect.width / (physicalTools.Length + 0.35f), 1.95f);
-            float rackScale = Mathf.Clamp(slotSpacing / 1.75f, 0.58f, 0.92f);
+            float slotSpacing = toolRect.width / (physicalTools.Length + 0.35f);
+            float scaleByWidth = (slotSpacing * 0.88f) / 1.50f;
+            float scaleByHeight = (toolRect.height * 0.82f) / 0.85f;
+            float rackScale = Mathf.Clamp(Mathf.Min(scaleByWidth, scaleByHeight), 0.02f, 0.95f);
             float startX = toolRect.center.x - slotSpacing * (physicalTools.Length - 1) * 0.5f;
+            float toolLiftZ = 0.11f * rackScale;
 
             for (int i = 0; i < physicalTools.Length; i++)
             {
@@ -314,7 +317,7 @@ namespace Horology
                 GameObject toolObj = WatchToolBuilder.BuildTool(wbRoot, type, def.AccentColor, out WatchToolBuildRefs refs);
 
                 float centerOffset = type == WatchToolType.MagnifyingGlass ? 0.32f : 0.65f;
-                Vector3 restPos = new Vector3(startX + i * slotSpacing - centerOffset * rackScale, toolRect.center.y, matSurfaceZ - 0.10f);
+                Vector3 restPos = new Vector3(startX + i * slotSpacing - centerOffset * rackScale, toolRect.center.y, matSurfaceZ - toolLiftZ);
                 Quaternion restRot = Quaternion.Euler(0.0f, 0.0f, -90.0f);
 
                 WatchToolObject toolComp = toolObj.AddComponent<WatchToolObject>();

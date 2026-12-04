@@ -55,6 +55,11 @@ namespace Horology
             {
                 transform.position = _surface.SurfaceQuad.position;
                 transform.rotation = _surface.SurfaceQuad.rotation;
+
+                if (_surface.SurfaceQuad.TryGetComponent(out Collider quadCol))
+                {
+                    quadCol.enabled = false;
+                }
             }
             else if (cam != null)
             {
@@ -196,7 +201,7 @@ namespace Horology
             Vector3 scaledCenter = localBounds.center * fitScale;
             float posX = workRect.center.x - scaledCenter.x;
             float posY = workRect.center.y - scaledCenter.y;
-            float posZ = surfaceZ + watch.WatchBehindToolbarOffset - (localBounds.min.z * fitScale);
+            float posZ = surfaceZ + (watch.WatchBehindToolbarOffset * fitScale) - (localBounds.min.z * fitScale);
 
             watchTf.localPosition = new Vector3(posX, posY, posZ);
         }
@@ -226,15 +231,17 @@ namespace Horology
             float benchMinY = Mathf.Min(blWb.y, trWb.y);
             float benchMaxY = Mathf.Max(blWb.y, trWb.y);
 
-            float watchScale = Mathf.Max(0.01f, watchTf.localScale.x);
-            float watchHalfW = (watch.CaseRadius > 0.0f ? watch.CaseRadius : 1.5f) * watchScale + _trayWatchGap;
+            float watchScale = Mathf.Max(0.001f, watchTf.localScale.x);
+            float watchHalfW = (watch.CaseRadius > 0.0f ? watch.CaseRadius : 1.5f) * watchScale + (_trayWatchGap * watchScale);
             float watchCenterX = watchTf.localPosition.x;
 
             float leftMaxX = watchCenterX - watchHalfW;
             float rightMinX = watchCenterX + watchHalfW;
 
-            if (leftMaxX - benchMinX < 0.5f) benchMinX = leftMaxX - 0.8f;
-            if (benchMaxX - rightMinX < 0.5f) benchMaxX = rightMinX + 0.8f;
+            float benchWidth = Mathf.Max(0.01f, benchMaxX - benchMinX);
+            float minTrayWidth = benchWidth * 0.12f;
+            if (leftMaxX - benchMinX < minTrayWidth) benchMinX = leftMaxX - minTrayWidth;
+            if (benchMaxX - rightMinX < minTrayWidth) benchMaxX = rightMinX + minTrayWidth;
 
             Rect leftWatchLocal = WorkbenchRectToWatchLocal(
                 watchTf, Rect.MinMaxRect(benchMinX, benchMinY, leftMaxX, benchMaxY), dialLocalZ

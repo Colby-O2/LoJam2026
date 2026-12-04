@@ -32,6 +32,7 @@ namespace Horology
         {
             GameObject visual = new GameObject($"Dragged_{_supplyKind}");
             visual.transform.SetParent(parent, false);
+            visual.transform.localScale = transform.localScale;
 
             if (_supplyKind == RepairSupplyKind.SpareTeeth)
             {
@@ -79,9 +80,9 @@ namespace Horology
             if (workbenchRoot.Find("SupplyDish_SpareTeeth") != null) return;
 
             const float baseDiameter = 0.56f;
-            float maxScaleByHeight = (supplyZoneLocal.height * 0.72f) / baseDiameter;
-            float maxScaleByWidth = (supplyZoneLocal.width * 0.42f) / baseDiameter;
-            float dishScale = Mathf.Clamp(Mathf.Min(maxScaleByHeight, maxScaleByWidth) * (scaleBoost / 1.45f), 1.15f, 1.80f);
+            float maxScaleByHeight = (supplyZoneLocal.height * 0.78f) / baseDiameter;
+            float maxScaleByWidth = (supplyZoneLocal.width * 0.38f) / baseDiameter;
+            float dishScale = Mathf.Clamp(Mathf.Min(maxScaleByHeight, maxScaleByWidth) * (scaleBoost / 1.45f), 0.02f, 1.80f);
 
             float tinZ = matSurfaceZ - 0.025f * dishScale;
             float centerY = supplyZoneLocal.center.y;
