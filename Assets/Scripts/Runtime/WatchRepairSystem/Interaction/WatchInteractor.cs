@@ -279,32 +279,31 @@ namespace Horology
             }
             else if (hitPart != null)
             {
-                if (hitPart.IsOnTray)
+                if (ActiveTool == WatchToolType.Oiler)
                 {
-                    TryStartPartDrag(hitPart, ray);
-                }
-                else if (ActiveTool == WatchToolType.Oiler)
-                {
-                    RotationalBody body = hitPart.CurrentSlot?.LinkedBody;
-                    if (body != null && body.ApplyOil(0.35f))
+                    bool wasDry = hitPart.DamageKind == PartDamageKind.DryBearing;
+                    if (hitPart.ApplyOil(0.35f))
                     {
                         _tools?.TriggerActiveToolAnimation();
                         _ctrl?.Audio?.PlayTimeSetClick();
 
-                        if (hitPart.DamageKind == PartDamageKind.DryBearing && body.Lubrication >= 0.995f)
+                        if (wasDry && hitPart.DamageKind == PartDamageKind.None)
                         {
-                            hitPart.ClearDamage();
                             Debug.Log($"Fixed Dry Bearing on {hitPart.PartName} — Lubrication: 100%");
                         }
                         else
                         {
-                            Debug.Log($"Oiled {hitPart.PartName} — Lubrication: {body.Lubrication * 100.0f:F0}%");
+                            Debug.Log($"Oiled {hitPart.PartName} — Lubrication: {hitPart.Lubrication * 100.0f:F0}%");
                         }
                     }
                     else
                     {
                         _ctrl?.Audio?.PlayPartBlocked();
                     }
+                }
+                else if (hitPart.IsOnTray)
+                {
+                    TryStartPartDrag(hitPart, ray);
                 }
                 else if (hitPart.CurrentSlot != null && hitPart.CurrentSlot.TryRemove(ActiveTool, ToolCatalog) != null)
                 {
@@ -890,6 +889,12 @@ namespace Horology
                 {
                     tint = _hoverAvailableTint;
                 }
+                else if (ActiveTool == WatchToolType.Oiler)
+                {
+                    tint = !_hoveredPart.HasBearing
+                        ? _hoverBlockedTint
+                        : (_hoveredPart.Lubrication >= 0.995f ? _heldPartTint : _hoverAvailableTint);
+                }
                 else if (_hoveredPart.IsOnTray)
                 {
                     SlotActionFailure status = EvaluateTrayPartStatus(_hoveredPart);
@@ -902,14 +907,7 @@ namespace Horology
                 }
                 else if (_hoveredPart.CurrentSlot != null)
                 {
-                    if (ActiveTool == WatchToolType.Oiler)
-                    {
-                        RotationalBody body = _hoveredPart.CurrentSlot.LinkedBody;
-                        tint = body == null
-                            ? _hoverBlockedTint
-                            : (body.Lubrication >= 0.995f ? _heldPartTint : _hoverAvailableTint);
-                    }
-                    else if (!_hoveredPart.CurrentSlot.CanRemove(ActiveTool, ToolCatalog, out SlotActionFailure failure, out _, out _))
+                    if (!_hoveredPart.CurrentSlot.CanRemove(ActiveTool, ToolCatalog, out SlotActionFailure failure, out _, out _))
                     {
                         tint = failure == SlotActionFailure.WrongTool ? _hoverWrongToolTint : _hoverBlockedTint;
                     }

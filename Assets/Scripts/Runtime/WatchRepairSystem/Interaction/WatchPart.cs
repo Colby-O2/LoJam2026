@@ -27,6 +27,8 @@ namespace Horology
         private bool _isDragging;
         private Vector3 _dragWorldTarget;
         private Collider[] _colliders;
+        private float _lubrication = 1.0f;
+        private bool _hasBearing;
 
         private float _animT;
         private float _blockedShakeTimer;
@@ -51,6 +53,8 @@ namespace Horology
         public bool IsBroken => _damageKind != PartDamageKind.None;
         public IReadOnlyList<MeshRenderer> Renderers => _renderers;
         public bool IsDragging => _isDragging;
+        public float Lubrication => _lubrication;
+        public bool HasBearing => _hasBearing || _currentSlot?.LinkedBody != null;
 
         public void Initialize(
                     string partName,
@@ -66,13 +70,36 @@ namespace Horology
             _damageKind = damageKind;
         }
 
+        public void SetHasBearing(bool hasBearing) => _hasBearing = hasBearing;
+
+        public bool ApplyOil(float amount = 0.35f)
+        {
+            if (!HasBearing || _lubrication >= 0.995f) return false;
+
+            _lubrication = Mathf.Clamp01(_lubrication + amount);
+            _currentSlot?.LinkedBody?.SetLubrication(_lubrication);
+
+            if (_damageKind == PartDamageKind.DryBearing && _lubrication >= 0.995f)
+            {
+                ClearDamage();
+            }
+
+            return true;
+        }
+
         public void SetDamage(PartDamageKind kind, float missingToothAngle = 0.0f, float missingToothHalfArc = 0.55f)
         {
             _damageKind = kind;
             _missingToothAngle = missingToothAngle;
             _missingToothHalfArc = missingToothHalfArc;
+            if (kind == PartDamageKind.DryBearing)
+            {
+                _hasBearing = true;
+                _lubrication = 0.0f;
+            }
             WatchPartDamageVisuals.ApplyVisualDamage(this);
             _currentSlot?.RefreshPhysicsState();
+
         }
 
         public void ClearDamage()

@@ -197,6 +197,7 @@ namespace Horology
         {
             _linkedSim = sim;
             _linkedBody = body;
+            InstalledPart?.SetHasBearing(true);
             SyncPhysicsState();
         }
 
@@ -484,7 +485,15 @@ namespace Horology
             _markerRenderer = _markerObj.GetComponent<MeshRenderer>();
         }
 
-        public void RefreshPhysicsState() => SyncPhysicsState();
+        public void RefreshPhysicsState()
+        {
+            if (LinkedBody != null && InstalledPart != null)
+            {
+                LinkedBody.SetDamage(InstalledPart.DamageKind, InstalledPart.MissingToothAngle, InstalledPart.MissingToothHalfArc);
+                LinkedBody.SetLubrication(InstalledPart.Lubrication);
+            }
+            SyncPhysicsState();
+        }
 
         private void SyncPhysicsState()
         {
