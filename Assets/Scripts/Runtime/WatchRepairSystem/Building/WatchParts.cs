@@ -16,15 +16,20 @@ namespace Horology
                 return mat;
             }
 
-            if (_cachedShader == null)
-            {
-                _cachedShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            }
+            mat = new Material(Resources.Load<Material>("Watch/WatchPartMat"));
 
-            mat = new Material(_cachedShader)
+            if (mat == null)
             {
-                enableInstancing = true
-            };
+                if (_cachedShader == null)
+                {
+                    _cachedShader = Shader.Find("VNTG/PSXMaster_URP") ?? Shader.Find("Universal Render Pipeline/Lit");
+                }
+
+                mat = new Material(_cachedShader)
+                {
+                    enableInstancing = true
+                };
+            }
 
             if (mat.HasProperty("_BaseColor"))
                 mat.SetColor("_BaseColor", color);
