@@ -69,6 +69,10 @@ namespace Horology
         public float TweezerStiffness { get; set; } = 220.0f;
         public float TweezerDamping { get; set; } = 4.5f;
 
+        public float GravityZ { get; set; } = 9.81f;
+        public float AirDampingZ { get; set; } = 0.12f;
+        public bool IsSupportedInZ { get; set; }
+
         public float ForceX { get; set; }
         public float ForceY { get; set; }
         public float ForceZ { get; set; }
@@ -99,33 +103,48 @@ namespace Horology
 
             if (IsGrabbed)
             {
+                IsSupportedInZ = false;
                 ForceX += (TargetX - X) * TweezerStiffness - (Vx * TweezerDamping);
                 ForceY += (TargetY - Y) * TweezerStiffness - (Vy * TweezerDamping);
                 ForceZ += (TargetZ - Z) * TweezerStiffness - (Vz * TweezerDamping);
+
+                Vx += ((ForceX - LinearDamping * Vx) * invMass) * dt;
+                Vy += ((ForceY - LinearDamping * Vy) * invMass) * dt;
+                Vz += ((ForceZ - LinearDamping * Vz) * invMass) * dt;
+                ForceX = ForceY = ForceZ = 0.0f;
+                return;
             }
 
             Vx += ((ForceX - LinearDamping * Vx) * invMass) * dt;
             Vy += ((ForceY - LinearDamping * Vy) * invMass) * dt;
-            Vz += ((ForceZ - LinearDamping * Vz) * invMass) * dt;
+
+            if (IsSupportedInZ)
+            {
+                Vz = 0.0f;
+            }
+            else
+            {
+                Vz += (GravityZ + (ForceZ - AirDampingZ * Vz) * invMass) * dt;
+            }
+
             ForceX = ForceY = ForceZ = 0.0f;
 
-            if (!IsGrabbed && DryFriction > 0.0f)
+            if (DryFriction > 0.0f)
             {
-                float speedSq = Vx * Vx + Vy * Vy + Vz * Vz;
-                if (speedSq > 1e-10f)
+                float speedSqXY = Vx * Vx + Vy * Vy;
+                if (speedSqXY > 1e-10f)
                 {
-                    float speed = Mathf.Sqrt(speedSq);
+                    float speedXY = Mathf.Sqrt(speedSqXY);
                     float drop = (DryFriction * invMass) * dt;
-                    if (speed <= drop)
+                    if (speedXY <= drop)
                     {
-                        Vx = Vy = Vz = 0.0f;
+                        Vx = Vy = 0.0f;
                     }
                     else
                     {
-                        float scale = (speed - drop) / speed;
+                        float scale = (speedXY - drop) / speedXY;
                         Vx *= scale;
                         Vy *= scale;
-                        Vz *= scale;
                     }
                 }
             }
