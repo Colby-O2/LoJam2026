@@ -5,11 +5,25 @@ namespace Horology
 {
     public class WatchToolController : MonoBehaviour
     {
+        [Header("Available Tools")]
+        [SerializeField] private bool _enableScrewdriver = true;
+        [SerializeField] private bool _enableTweezers = true;
+        [SerializeField] private bool _enableHandPuller = true;
+        [SerializeField] private bool _enableMagnifyingGlass = true;
+        [SerializeField] private bool _enableOiler = true;
+
+        [Header("Rack Region (Normalized 0..1)")]
+        [SerializeField] private float _rackUMin = 0.24f;
+        [SerializeField] private float _rackUMax = 0.76f;
+        [SerializeField] private float _rackVMin = 0.03f;
+        [SerializeField] private float _rackVMax = 0.19f;
+
         private WatchController _ctrl;
         private WatchToolCatalogSO _catalog;
         private WatchToolCatalogSO _runtimeCatalog;
 
         private readonly List<WatchToolObject> _tools = new List<WatchToolObject>();
+        private readonly HashSet<WatchToolType> _disabledTools = new HashSet<WatchToolType>();
         private WatchToolObject _heldTool;
         private WatchToolObject _heldMagnifier;
         private bool _rackBuilt;
@@ -30,23 +44,80 @@ namespace Horology
         public bool IsMagnifierActive => _heldMagnifier != null;
         public float BenchSurfaceZ { get; private set; }
 
-        public void Initialize(WatchController ctrl, WatchBuildContext ctx, WatchToolCatalogSO catalog)
+        public float RackVMax => _rackVMax;
+
+        public void Initialize(WorkbenchSurface surface, WatchToolCatalogSO catalog, Camera cam = null)
         {
-            _ctrl = ctrl;
             _catalog = catalog;
+            SyncDisabledSetFromInspector();
 
             if (!_rackBuilt)
             {
-                BuildToolRack(ctx);
+                BuildToolRack(surface, cam != null ? cam : Camera.main);
                 _rackBuilt = true;
             }
+
+            ApplyToolAvailabilityToRack();
         }
 
         public void SetActiveWatch(WatchController ctrl) => _ctrl = ctrl;
 
+        public bool IsToolEnabled(WatchToolType toolType)
+        {
+            if (toolType == WatchToolType.Hand) return true;
+            return !_disabledTools.Contains(toolType);
+        }
+
+        public void SetToolEnabled(WatchToolType toolType, bool enabled)
+        {
+            if (toolType == WatchToolType.Hand) return;
+
+            if (enabled) _disabledTools.Remove(toolType);
+            else _disabledTools.Add(toolType);
+
+            SyncInspectorFromDisabledSet(toolType, enabled);
+
+            if (!enabled)
+            {
+                if (_heldTool != null && _heldTool.ToolType == toolType) PutDownPrimaryTool();
+                if (_heldMagnifier != null && _heldMagnifier.ToolType == toolType) PutDownMagnifier();
+            }
+
+            ApplyToolAvailabilityToRack();
+        }
+
+        public void SetEnabledTools(params WatchToolType[] enabledTools)
+        {
+            _disabledTools.Clear();
+            _disabledTools.Add(WatchToolType.Screwdriver);
+            _disabledTools.Add(WatchToolType.Tweezers);
+            _disabledTools.Add(WatchToolType.HandPuller);
+            _disabledTools.Add(WatchToolType.MagnifyingGlass);
+            _disabledTools.Add(WatchToolType.Oiler);
+
+            if (enabledTools != null)
+            {
+                for (int i = 0; i < enabledTools.Length; i++)
+                {
+                    _disabledTools.Remove(enabledTools[i]);
+                }
+            }
+
+            _enableScrewdriver = IsToolEnabled(WatchToolType.Screwdriver);
+            _enableTweezers = IsToolEnabled(WatchToolType.Tweezers);
+            _enableHandPuller = IsToolEnabled(WatchToolType.HandPuller);
+            _enableMagnifyingGlass = IsToolEnabled(WatchToolType.MagnifyingGlass);
+            _enableOiler = IsToolEnabled(WatchToolType.Oiler);
+
+            if (_heldTool != null && !IsToolEnabled(_heldTool.ToolType)) PutDownPrimaryTool();
+            if (_heldMagnifier != null && !IsToolEnabled(_heldMagnifier.ToolType)) PutDownMagnifier();
+
+            ApplyToolAvailabilityToRack();
+        }
+
         public void PickUpTool(WatchToolObject tool)
         {
-            if (tool == null) return;
+            if (tool == null || !IsToolEnabled(tool.ToolType)) return;
 
             if (tool.ToolType == WatchToolType.MagnifyingGlass)
             {
@@ -75,6 +146,8 @@ namespace Horology
                 return;
             }
 
+            if (!IsToolEnabled(toolType)) return;
+
             for (int i = 0; i < _tools.Count; i++)
             {
                 if (_tools[i].ToolType == toolType)
@@ -92,6 +165,8 @@ namespace Horology
                 PutDownMagnifier();
                 return;
             }
+
+            if (!IsToolEnabled(WatchToolType.MagnifyingGlass)) return;
 
             if (magnifier == null)
             {
@@ -133,13 +208,50 @@ namespace Horology
             else if (_heldMagnifier != null) PutDownMagnifier();
         }
 
+        public void PutDownAllTools()
+        {
+            PutDownPrimaryTool();
+            PutDownMagnifier();
+        }
+
         public void TriggerActiveToolAnimation() => _heldTool?.TriggerUseAnimation();
 
-        private void BuildToolRack(WatchBuildContext ctx)
+        private void SyncDisabledSetFromInspector()
         {
-            Transform wbRoot = ctx.WorkbenchRoot;
-            Rect rack = ctx.ToolRackBounds;
-            float matSurfaceZ = ctx.DeskZ;
+            _disabledTools.Clear();
+            if (!_enableScrewdriver) _disabledTools.Add(WatchToolType.Screwdriver);
+            if (!_enableTweezers) _disabledTools.Add(WatchToolType.Tweezers);
+            if (!_enableHandPuller) _disabledTools.Add(WatchToolType.HandPuller);
+            if (!_enableMagnifyingGlass) _disabledTools.Add(WatchToolType.MagnifyingGlass);
+            if (!_enableOiler) _disabledTools.Add(WatchToolType.Oiler);
+        }
+
+        private void SyncInspectorFromDisabledSet(WatchToolType type, bool enabled)
+        {
+            switch (type)
+            {
+                case WatchToolType.Screwdriver: _enableScrewdriver = enabled; break;
+                case WatchToolType.Tweezers: _enableTweezers = enabled; break;
+                case WatchToolType.HandPuller: _enableHandPuller = enabled; break;
+                case WatchToolType.MagnifyingGlass: _enableMagnifyingGlass = enabled; break;
+                case WatchToolType.Oiler: _enableOiler = enabled; break;
+            }
+        }
+
+        private void ApplyToolAvailabilityToRack()
+        {
+            for (int i = 0; i < _tools.Count; i++)
+            {
+                WatchToolObject t = _tools[i];
+                if (t == null) continue;
+                t.gameObject.SetActive(IsToolEnabled(t.ToolType));
+            }
+        }
+
+        private void BuildToolRack(WorkbenchSurface surface, Camera cam)
+        {
+            Transform wbRoot = transform;
+            Rect rack = surface.GetRegionLocalRect(wbRoot, cam, _rackUMin, _rackUMax, _rackVMin, _rackVMax, out float matSurfaceZ);
             BenchSurfaceZ = matSurfaceZ;
             const float matThick = 0.08f;
 
@@ -164,7 +276,7 @@ namespace Horology
             );
 
             WatchToolType[] physicalTools =
-                        {
+            {
                 WatchToolType.Screwdriver,
                 WatchToolType.Tweezers,
                 WatchToolType.HandPuller,
@@ -191,6 +303,15 @@ namespace Horology
                 toolComp.Initialize(type, wbRoot, restPos, restRot, rackScale, def.HoldEulerOffset, refs);
                 _tools.Add(toolComp);
             }
+        }
+
+        private void OnValidate()
+        {
+            if (!_rackBuilt) return;
+            SyncDisabledSetFromInspector();
+            if (_heldTool != null && !IsToolEnabled(_heldTool.ToolType)) PutDownPrimaryTool();
+            if (_heldMagnifier != null && !IsToolEnabled(_heldMagnifier.ToolType)) PutDownMagnifier();
+            ApplyToolAvailabilityToRack();
         }
 
         private void OnDestroy()

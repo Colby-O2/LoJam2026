@@ -21,6 +21,7 @@ namespace Horology
         private WatchDebrisSystem _debris;
         private WatchTooltipUI _tooltip;
         private WatchToolController _tools;
+        private WorkbenchSurface _surface;
 
         private WatchPart _draggedPart;
         private WatchSlot _dragSnapSlot;
@@ -43,16 +44,41 @@ namespace Horology
         private bool IsMagnifierActive => _tools != null && _tools.IsMagnifierActive;
         private WatchToolCatalogSO ToolCatalog => _tools != null ? _tools.Catalog : null;
 
-        public void BindWatch(WatchController ctrl, WatchToolController tools, WatchTooltipUI tooltip)
+        public void BindWatch(WatchController ctrl, WatchToolController tools, WatchTooltipUI tooltip, WorkbenchSurface surface = null)
         {
+            CancelPartDrag();
+            CancelSupplyDrag();
+
+            if (_grabbedDebris != null)
+            {
+                _grabbedDebris.IsGrabbed = false;
+                _grabbedDebris = null;
+                _grabbedDebrisItem = null;
+            }
+
+            ClearPartTint(_hoveredPart);
+            ClearTransformTint(_hoveredControl != null ? _hoveredControl.transform : null);
+            if (_hoveredDebris != null && _hoveredDebris.Renderer != null)
+                _hoveredDebris.Renderer.SetPropertyBlock(null);
+
+            _hoveredPart = null;
+            _hoveredSlot = null;
+            _hoveredControl = null;
+            _hoveredDebris = null;
+            _tooltip?.Hide();
+
             _ctrl = ctrl;
             _debris = ctrl != null ? ctrl.GetComponent<WatchDebrisSystem>() : null;
             _tools = tools;
             _tooltip = tooltip;
+            if (surface != null) _surface = surface;
 
-            float benchZ = _tools != null ? _tools.BenchSurfaceZ : (ctrl != null ? ctrl.Sim.DialZ - 0.10f : -0.5f);
-            WatchRepairSupply.EnsureWorkbenchSupplies(transform, benchZ, Camera.main);
             RefreshSlotOutlines(null);
+        }
+
+        public void RefreshVisuals()
+        {
+            RefreshSlotOutlines(_hoveredSlot);
         }
 
         private void Awake()
@@ -503,11 +529,19 @@ namespace Horology
 
         private Vector3 GetDragWorldPoint(Ray ray, Vector3 fallbackWorld)
         {
-            float hoverZ = _ctrl != null ? _ctrl.Sim.DialZ - 0.14f : -0.55f;
-            Transform refTf = _ctrl != null ? _ctrl.transform : transform;
-            Plane dragPlane = new Plane(refTf.forward, refTf.TransformPoint(new Vector3(0.0f, 0.0f, hoverZ)));
-            return dragPlane.Raycast(ray, out float enter) && enter > 0.0f
-                ? ray.GetPoint(enter)
+            if (_ctrl != null)
+            {
+                float hoverZ = _ctrl.Sim.DialZ - 0.14f;
+                Transform refTf = _ctrl.transform;
+                Plane dragPlane = new Plane(refTf.forward, refTf.TransformPoint(new Vector3(0.0f, 0.0f, hoverZ)));
+                return dragPlane.Raycast(ray, out float enter) && enter > 0.0f ? ray.GetPoint(enter) : fallbackWorld;
+            }
+
+            Vector3 normal = _surface != null ? _surface.GetSurfaceForward(transform) : transform.forward;
+            float benchZ = _tools != null ? _tools.BenchSurfaceZ - 0.10f : -0.55f;
+            Plane fallbackPlane = new Plane(normal, transform.TransformPoint(new Vector3(0.0f, 0.0f, benchZ)));
+            return fallbackPlane.Raycast(ray, out float fallbackEnter) && fallbackEnter > 0.0f
+                ? ray.GetPoint(fallbackEnter)
                 : fallbackWorld;
         }
 

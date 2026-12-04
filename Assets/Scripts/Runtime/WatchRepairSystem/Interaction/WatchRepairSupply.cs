@@ -68,13 +68,13 @@ namespace Horology
             return visual;
         }
 
-        public static void EnsureWorkbenchSupplies(Transform workbenchRoot, float benchZ, Camera cam)
+        public static void EnsureWorkbenchSupplies(Transform workbenchRoot, WorkbenchSurface surface, Camera cam)
         {
-            if (workbenchRoot == null) return;
+            if (workbenchRoot == null || surface == null) return;
             if (workbenchRoot.Find("SupplyDish_SpareTeeth") != null) return;
 
-            Vector3 teethPos = ComputeViewportBenchPos(workbenchRoot, benchZ, cam, 0.09f, 0.13f, new Vector3(-3.3f, -2.0f, benchZ));
-            Vector3 springsPos = ComputeViewportBenchPos(workbenchRoot, benchZ, cam, 0.19f, 0.13f, new Vector3(-2.3f, -2.0f, benchZ));
+            Vector3 teethPos = surface.ViewportToLocal(workbenchRoot, cam, 0.09f, 0.12f, heightOffSurface: 0.02f);
+            Vector3 springsPos = surface.ViewportToLocal(workbenchRoot, cam, 0.18f, 0.12f, heightOffSurface: 0.02f);
 
             CreateDish(
                 workbenchRoot, "SupplyDish_SpareTeeth", teethPos,
@@ -89,21 +89,6 @@ namespace Horology
                 "Coiled mainsprings & hairsprings. Drag onto a barrel or balance wheel with a snapped spring.",
                 PartDamageKind.SnappedSpring
             );
-        }
-
-        private static Vector3 ComputeViewportBenchPos(
-            Transform workbenchRoot, float benchZ, Camera cam,
-            float viewportX, float viewportY, Vector3 fallbackLocal)
-        {
-            if (cam == null) return fallbackLocal;
-
-            Plane benchPlane = new Plane(workbenchRoot.forward, workbenchRoot.TransformPoint(new Vector3(0.0f, 0.0f, benchZ)));
-            Ray ray = cam.ViewportPointToRay(new Vector3(viewportX, viewportY, 0.0f));
-            if (benchPlane.Raycast(ray, out float enter) && enter > 0.0f)
-            {
-                return workbenchRoot.InverseTransformPoint(ray.GetPoint(enter));
-            }
-            return fallbackLocal;
         }
 
         private static WatchRepairSupply CreateDish(

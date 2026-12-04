@@ -6,12 +6,9 @@ namespace Horology
     public static class WatchBuilder
     {
         public static GameObject BuildWatch(
-            WatchConfigSO cfg,
-            Transform parent = null,
-            WatchAudioProfileSO audioProfile = null,
-            WatchTooltipCatalogSO tooltipCatalog = null,
-            WatchToolCatalogSO toolCatalog = null,
-            WatchWorkbench workbench = null)
+                    WatchConfigSO cfg,
+                    Transform parent = null,
+                    WatchAudioProfileSO audioProfile = null)
         {
             WatchRng rng = new WatchRng(cfg.Seed);
 
@@ -44,14 +41,8 @@ namespace Horology
                 return watchRoot;
             }
 
-            if (workbench == null)
-            {
-                GameObject wbObj = new GameObject("WatchWorkbench");
-                if (parent != null) wbObj.transform.SetParent(parent, false);
-                workbench = wbObj.AddComponent<WatchWorkbench>();
-            }
-
-            WatchBuildContext ctx = CreateContext(cfg, rng, ctrl, watchRoot.transform, workbench.transform, plan);
+            // Clock owns its own tray parts under watchRoot so unmounting/swapping stays clean
+            WatchBuildContext ctx = CreateContext(cfg, rng, ctrl, watchRoot.transform, watchRoot.transform, plan);
 
             WatchDebrisSystem debris = watchRoot.AddComponent<WatchDebrisSystem>();
             debris.Initialize(ctrl, plan.EscapePos);
@@ -95,11 +86,13 @@ namespace Horology
             );
 
             SpawnStrategicPillars(ctx);
-
             ApplyProceduralDamage(ctx);
 
+            ctrl.LeftTray = ctx.LeftTray;
+            ctrl.RightTray = ctx.RightTray;
+            ctrl.CaseRadius = ctx.CaseRadius;
+
             ctx.FinalizeTrayLayouts(Camera.main);
-            workbench.Initialize(ctrl, ctx, tooltipCatalog, toolCatalog);
 
             return watchRoot;
         }
@@ -800,78 +793,78 @@ namespace Horology
             }
         }
 
-        //private static void ApplyProceduralDamage(WatchBuildContext ctx)
-        //{
-        //    int targetBroken = ctx.Config.BrokenPartCount;
-        //    if (targetBroken <= 0) return;
-
-        //    List<WatchSlot> candidates = new List<WatchSlot>();
-        //    IReadOnlyList<WatchSlot> allSlots = ctx.Controller.Slots;
-
-        //    for (int i = 0; i < allSlots.Count; i++)
-        //    {
-        //        WatchSlot slot = allSlots[i];
-        //        if (slot == null || slot.InstalledPart == null) continue;
-
-        //        WatchPartKind k = slot.Kind;
-        //        if (k == WatchPartKind.Screw
-        //            || k == WatchPartKind.HandCap
-        //            || k == WatchPartKind.Hand
-        //            || k == WatchPartKind.AlarmHand
-        //            || k == WatchPartKind.Dial
-        //            || k == WatchPartKind.SectorPlate)
-        //        {
-        //            continue;
-        //        }
-
-        //        candidates.Add(slot);
-        //    }
-
-        //    int count = Mathf.Min(targetBroken, candidates.Count);
-        //    for (int i = 0; i < count; i++)
-        //    {
-        //        int pickIdx = (int)(ctx.Rng.NextUInt() % (uint)candidates.Count);
-        //        WatchSlot slot = candidates[pickIdx];
-        //        candidates.RemoveAt(pickIdx);
-
-        //        PartDamageKind damage = PickDamageForSlot(slot, ctx.Rng);
-        //        float gapAngle = ctx.Rng.Range(0.0f, 2.0f * Mathf.PI);
-        //        float gapHalfArc = 0.58f;
-
-        //        slot.InstalledPart.SetDamage(damage, gapAngle, gapHalfArc);
-        //        Debug.Log($"[Fault] {slot.SlotName} spawned with {PartDamageUtil.GetDisplayLabel(damage)}");
-        //    }
-        //}
-
         private static void ApplyProceduralDamage(WatchBuildContext ctx)
         {
-            const string testSlotName = "Crown";
-            const PartDamageKind testDamage = PartDamageKind.LooseMechanism;
-            const float testGapAngle = -1.5f;
-            const float testGapHalfArc = 0.3f;
+            int targetBroken = ctx.Config.BrokenPartCount;
+            if (targetBroken <= 0) return;
 
+            List<WatchSlot> candidates = new List<WatchSlot>();
             IReadOnlyList<WatchSlot> allSlots = ctx.Controller.Slots;
-            bool found = false;
 
             for (int i = 0; i < allSlots.Count; i++)
             {
                 WatchSlot slot = allSlots[i];
                 if (slot == null || slot.InstalledPart == null) continue;
 
-                if (slot.SlotName == testSlotName)
+                WatchPartKind k = slot.Kind;
+                if (k == WatchPartKind.Screw
+                    || k == WatchPartKind.HandCap
+                    || k == WatchPartKind.Hand
+                    || k == WatchPartKind.AlarmHand
+                    || k == WatchPartKind.Dial
+                    || k == WatchPartKind.SectorPlate)
                 {
-                    slot.InstalledPart.SetDamage(testDamage, testGapAngle, testGapHalfArc);
-                    Debug.Log($"[Test Fault] {slot.SlotName} spawned with {PartDamageUtil.GetDisplayLabel(testDamage)}");
-                    found = true;
-                    break;
+                    continue;
                 }
+
+                candidates.Add(slot);
             }
 
-            if (!found)
+            int count = Mathf.Min(targetBroken, candidates.Count);
+            for (int i = 0; i < count; i++)
             {
-                Debug.LogWarning($"[Test Fault] Could not find slot named '{testSlotName}'");
+                int pickIdx = (int)(ctx.Rng.NextUInt() % (uint)candidates.Count);
+                WatchSlot slot = candidates[pickIdx];
+                candidates.RemoveAt(pickIdx);
+
+                PartDamageKind damage = PickDamageForSlot(slot, ctx.Rng);
+                float gapAngle = ctx.Rng.Range(0.0f, 2.0f * Mathf.PI);
+                float gapHalfArc = 0.58f;
+
+                slot.InstalledPart.SetDamage(damage, gapAngle, gapHalfArc);
+                Debug.Log($"[Fault] {slot.SlotName} spawned with {PartDamageUtil.GetDisplayLabel(damage)}");
             }
         }
+
+        //private static void ApplyProceduralDamage(WatchBuildContext ctx)
+        //{
+        //    const string testSlotName = "Crown";
+        //    const PartDamageKind testDamage = PartDamageKind.LooseMechanism;
+        //    const float testGapAngle = -1.5f;
+        //    const float testGapHalfArc = 0.3f;
+
+        //    IReadOnlyList<WatchSlot> allSlots = ctx.Controller.Slots;
+        //    bool found = false;
+
+        //    for (int i = 0; i < allSlots.Count; i++)
+        //    {
+        //        WatchSlot slot = allSlots[i];
+        //        if (slot == null || slot.InstalledPart == null) continue;
+
+        //        if (slot.SlotName == testSlotName)
+        //        {
+        //            slot.InstalledPart.SetDamage(testDamage, testGapAngle, testGapHalfArc);
+        //            Debug.Log($"[Test Fault] {slot.SlotName} spawned with {PartDamageUtil.GetDisplayLabel(testDamage)}");
+        //            found = true;
+        //            break;
+        //        }
+        //    }
+
+        //    if (!found)
+        //    {
+        //        Debug.LogWarning($"[Test Fault] Could not find slot named '{testSlotName}'");
+        //    }
+        //}
 
         private static PartDamageKind PickDamageForSlot(WatchSlot slot, WatchRng rng)
         {

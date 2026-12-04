@@ -4,38 +4,307 @@ namespace Horology
 {
     public class WatchWorkbench : MonoBehaviour
     {
-        private WatchController _activeWatch;
-        private WatchToolController _toolController;
-        private WatchInteractor _interactor;
-        private WatchTooltipUI _tooltip;
+        [Header("Workbench Alignment")]
+        [SerializeField] private WorkbenchSurface _surface = new WorkbenchSurface();
+        [SerializeField] private Camera _alignmentCamera;
 
+        [Header("Watch Working Area")]
+        [SerializeField] private float _workAreaUMin = 0.20f;
+        [SerializeField] private float _workAreaUMax = 0.80f;
+        [SerializeField] private float _workAreaVMin = 0.23f;
+        [SerializeField] private float _workAreaVMax = 0.96f;
+        [SerializeField, Range(0.4f, 1.0f)] private float _watchFillFraction = 0.88f;
+        [SerializeField] private float _maxWatchScale = 1.0f;
+        [SerializeField] private float _watchBehindToolbarOffset = 0.12f;
+
+        [Header("Catalogs")]
+        [SerializeField] private WatchTooltipCatalogSO _tooltipCatalog;
+        [SerializeField] private WatchToolCatalogSO _toolCatalog;
+
+        [Header("Tray Regions")]
+        [SerializeField] private float _trayOuterMarginU = 0.025f;
+        [SerializeField] private float _trayTopV = 0.96f;
+        [SerializeField] private float _trayToolbarGapV = 0.04f;
+        [SerializeField] private float _trayWatchGap = 0.28f;
+
+        private WatchToolController _tools;
+        private WatchTooltipUI _tooltip;
+        private WatchInteractor _interactor;
+        private WatchController _activeWatch;
+        private bool _initialized;
+
+        public WorkbenchSurface Surface => _surface;
         public WatchController ActiveWatch => _activeWatch;
-        public WatchToolController ToolController => _toolController;
+        public WatchToolController Tools => _tools;
+        public WatchTooltipUI Tooltip => _tooltip;
         public WatchInteractor Interactor => _interactor;
 
-        public void Initialize(
-            WatchController watch,
-            WatchBuildContext ctx,
-            WatchTooltipCatalogSO tooltipCatalog,
-            WatchToolCatalogSO toolCatalog)
+        private Camera ResolvedCamera => _alignmentCamera != null ? _alignmentCamera : Camera.main;
+
+        private void Start()
         {
-            _activeWatch = watch;
-
-            _tooltip = GetComponent<WatchTooltipUI>() ?? gameObject.AddComponent<WatchTooltipUI>();
-            _tooltip.Initialize(tooltipCatalog);
-
-            _toolController = GetComponent<WatchToolController>() ?? gameObject.AddComponent<WatchToolController>();
-            _toolController.Initialize(watch, ctx, toolCatalog);
-
-            _interactor = GetComponent<WatchInteractor>() ?? gameObject.AddComponent<WatchInteractor>();
-            _interactor.BindWatch(watch, _toolController, _tooltip);
+            EnsureInitialized();
         }
 
-        public void SetActiveWatch(WatchController watch)
+        public void EnsureInitialized()
         {
+            if (_initialized) return;
+            _initialized = true;
+
+            Camera cam = ResolvedCamera;
+
+            if (_surface.HasQuad)
+            {
+                transform.position = _surface.SurfaceQuad.position;
+                transform.rotation = _surface.SurfaceQuad.rotation;
+            }
+            else if (cam != null)
+            {
+                transform.position = _surface.ViewportToWorld(transform, cam, 0.5f, 0.5f, 0.0f);
+                transform.rotation = cam.transform.rotation;
+            }
+
+            _tools = GetComponent<WatchToolController>() ?? gameObject.AddComponent<WatchToolController>();
+            _tooltip = GetComponent<WatchTooltipUI>() ?? gameObject.AddComponent<WatchTooltipUI>();
+            _interactor = GetComponent<WatchInteractor>() ?? gameObject.AddComponent<WatchInteractor>();
+
+            _tooltip.Initialize(_tooltipCatalog);
+            _tools.Initialize(_surface, _toolCatalog, cam);
+            WatchRepairSupply.EnsureWorkbenchSupplies(transform, _surface, cam);
+            _interactor.BindWatch(_activeWatch, _tools, _tooltip, _surface);
+        }
+
+        public void MountWatch(WatchController watch, bool alignToSurface = true)
+        {
+            EnsureInitialized();
+
+            if (_activeWatch == watch) return;
+            if (_activeWatch != null) UnmountWatch(destroyWatch: false);
+
             _activeWatch = watch;
-            _toolController?.SetActiveWatch(watch);
-            _interactor?.BindWatch(watch, _toolController, _tooltip);
+
+            if (_activeWatch != null)
+            {
+                _activeWatch.gameObject.SetActive(true);
+                _activeWatch.transform.SetParent(transform, false);
+
+                if (alignToSurface)
+                {
+                    FitWatchToWorkingArea(_activeWatch);
+                }
+
+                RepackWatchTrays(_activeWatch);
+            }
+
+            _tools.SetActiveWatch(_activeWatch);
+            _interactor.BindWatch(_activeWatch, _tools, _tooltip, _surface);
+        }
+
+        public WatchController UnmountWatch(bool destroyWatch = false)
+        {
+            EnsureInitialized();
+
+            WatchController previous = _activeWatch;
+            _activeWatch = null;
+
+            _tools.SetActiveWatch(null);
+            _interactor.BindWatch(null, _tools, _tooltip, _surface);
+
+            if (previous != null)
+            {
+                if (destroyWatch)
+                {
+                    Destroy(previous.gameObject);
+                    return null;
+                }
+
+                previous.transform.SetParent(null, true);
+                previous.gameObject.SetActive(false);
+            }
+
+            return previous;
+        }
+
+        public void SwapWatch(WatchController newWatch, bool destroyPrevious = true, bool alignToSurface = true)
+        {
+            UnmountWatch(destroyPrevious);
+            MountWatch(newWatch, alignToSurface);
+        }
+
+        public WatchController SpawnAndMountWatch(
+            WatchConfigSO cfg,
+            WatchAudioProfileSO audioProfile = null,
+            bool destroyPrevious = true)
+        {
+            EnsureInitialized();
+            UnmountWatch(destroyPrevious);
+
+            GameObject watchObj = WatchBuilder.BuildWatch(cfg, transform, audioProfile);
+            WatchController ctrl = watchObj != null ? watchObj.GetComponent<WatchController>() : null;
+            MountWatch(ctrl, alignToSurface: true);
+            return ctrl;
+        }
+
+        public bool IsToolEnabled(WatchToolType toolType)
+        {
+            EnsureInitialized();
+            return _tools.IsToolEnabled(toolType);
+        }
+
+        public void SetToolEnabled(WatchToolType toolType, bool enabled)
+        {
+            EnsureInitialized();
+            _tools.SetToolEnabled(toolType, enabled);
+            _interactor.RefreshVisuals();
+        }
+
+        public void SetEnabledTools(params WatchToolType[] enabledTools)
+        {
+            EnsureInitialized();
+            _tools.SetEnabledTools(enabledTools);
+            _interactor.RefreshVisuals();
+        }
+
+        private void FitWatchToWorkingArea(WatchController watch)
+        {
+            Transform watchTf = watch.transform;
+            watchTf.localRotation = Quaternion.identity;
+            watchTf.localScale = Vector3.one;
+            watchTf.localPosition = Vector3.zero;
+
+            Rect workRect = _surface.GetRegionLocalRect(
+                transform, ResolvedCamera,
+                _workAreaUMin, _workAreaUMax,
+                _workAreaVMin, _workAreaVMax,
+                out float surfaceZ
+            );
+
+            if (!TryGetWatchLocalBounds(watch, out Bounds localBounds))
+            {
+                watchTf.localPosition = new Vector3(workRect.center.x, workRect.center.y, surfaceZ);
+                return;
+            }
+
+            float width = Mathf.Max(0.01f, localBounds.size.x);
+            float height = Mathf.Max(0.01f, localBounds.size.y);
+
+            float scaleX = (workRect.width * _watchFillFraction) / width;
+            float scaleY = (workRect.height * _watchFillFraction) / height;
+            float fitScale = Mathf.Min(scaleX, scaleY);
+            if (_maxWatchScale > 0.0f) fitScale = Mathf.Min(fitScale, _maxWatchScale);
+
+            watchTf.localScale = Vector3.one * fitScale;
+
+            Vector3 scaledCenter = localBounds.center * fitScale;
+            float posX = workRect.center.x - scaledCenter.x;
+            float posY = workRect.center.y - scaledCenter.y;
+            float posZ = surfaceZ + _watchBehindToolbarOffset - (localBounds.min.z * fitScale);
+
+            watchTf.localPosition = new Vector3(posX, posY, posZ);
+        }
+
+        private void RepackWatchTrays(WatchController watch)
+        {
+            if (watch == null) return;
+
+            Transform watchTf = watch.transform;
+            Camera cam = ResolvedCamera;
+
+            _surface.GetRegionLocalRect(transform, cam, 0.0f, 1.0f, 0.0f, 1.0f, out float surfaceZ);
+
+            Vector3 dialWorld = watchTf.TransformPoint(new Vector3(0.0f, 0.0f, watch.Sim.DialZ));
+            float dialLocalZ = transform.InverseTransformPoint(dialWorld).z;
+            float trayHeightOffSurface = surfaceZ - dialLocalZ;
+
+            float rackTopV = _tools != null ? _tools.RackVMax : 0.19f;
+            float vMin = Mathf.Clamp(rackTopV + _trayToolbarGapV, 0.05f, _trayTopV - 0.15f);
+            float vMax = _trayTopV;
+
+            Vector3 blWb = _surface.ViewportToLocal(transform, cam, _trayOuterMarginU, vMin, trayHeightOffSurface);
+            Vector3 trWb = _surface.ViewportToLocal(transform, cam, 1.0f - _trayOuterMarginU, vMax, trayHeightOffSurface);
+
+            float benchMinX = Mathf.Min(blWb.x, trWb.x);
+            float benchMaxX = Mathf.Max(blWb.x, trWb.x);
+            float benchMinY = Mathf.Min(blWb.y, trWb.y);
+            float benchMaxY = Mathf.Max(blWb.y, trWb.y);
+
+            float watchScale = Mathf.Max(0.01f, watchTf.localScale.x);
+            float watchHalfW = (watch.CaseRadius > 0.0f ? watch.CaseRadius : 1.5f) * watchScale + _trayWatchGap;
+            float watchCenterX = watchTf.localPosition.x;
+
+            float leftMaxX = watchCenterX - watchHalfW;
+            float rightMinX = watchCenterX + watchHalfW;
+
+            if (leftMaxX - benchMinX < 0.5f) benchMinX = leftMaxX - 0.8f;
+            if (benchMaxX - rightMinX < 0.5f) benchMaxX = rightMinX + 0.8f;
+
+            Rect leftWatchLocal = WorkbenchRectToWatchLocal(
+                watchTf, Rect.MinMaxRect(benchMinX, benchMinY, leftMaxX, benchMaxY), dialLocalZ
+            );
+            Rect rightWatchLocal = WorkbenchRectToWatchLocal(
+                watchTf, Rect.MinMaxRect(rightMinX, benchMinY, benchMaxX, benchMaxY), dialLocalZ
+            );
+
+            watch.RepackTrays(leftWatchLocal, rightWatchLocal);
+        }
+
+        private Rect WorkbenchRectToWatchLocal(Transform watchTf, Rect wbRect, float wbLocalZ)
+        {
+            Vector3 bl = watchTf.InverseTransformPoint(transform.TransformPoint(new Vector3(wbRect.xMin, wbRect.yMin, wbLocalZ)));
+            Vector3 tr = watchTf.InverseTransformPoint(transform.TransformPoint(new Vector3(wbRect.xMax, wbRect.yMax, wbLocalZ)));
+            return Rect.MinMaxRect(
+                Mathf.Min(bl.x, tr.x),
+                Mathf.Min(bl.y, tr.y),
+                Mathf.Max(bl.x, tr.x),
+                Mathf.Max(bl.y, tr.y)
+            );
+        }
+
+        private static bool TryGetWatchLocalBounds(WatchController watch, out Bounds localBounds)
+        {
+            localBounds = default;
+            if (watch == null) return false;
+
+            Transform root = watch.transform;
+            MeshRenderer[] renderers = root.GetComponentsInChildren<MeshRenderer>(true);
+            bool hasBounds = false;
+
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                MeshRenderer mr = renderers[i];
+                if (mr == null || !mr.enabled) continue;
+
+                WatchPart part = mr.GetComponentInParent<WatchPart>();
+                if (part != null && part.IsOnTray) continue;
+                if (mr.gameObject.name.StartsWith("Ghost_")) continue;
+
+                MeshFilter mf = mr.GetComponent<MeshFilter>();
+                if (mf == null || mf.sharedMesh == null) continue;
+
+                Bounds meshBounds = mf.sharedMesh.bounds;
+                Matrix4x4 toWatch = root.worldToLocalMatrix * mr.transform.localToWorldMatrix;
+
+                Vector3 c = meshBounds.center;
+                Vector3 e = meshBounds.extents;
+
+                for (int sx = -1; sx <= 1; sx += 2)
+                    for (int sy = -1; sy <= 1; sy += 2)
+                        for (int sz = -1; sz <= 1; sz += 2)
+                        {
+                            Vector3 corner = toWatch.MultiplyPoint3x4(c + new Vector3(e.x * sx, e.y * sy, e.z * sz));
+                            if (!hasBounds)
+                            {
+                                localBounds = new Bounds(corner, Vector3.zero);
+                                hasBounds = true;
+                            }
+                            else
+                            {
+                                localBounds.Encapsulate(corner);
+                            }
+                        }
+            }
+
+            return hasBounds;
         }
     }
 }

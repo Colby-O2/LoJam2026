@@ -53,6 +53,15 @@ namespace Horology
         public SwissLeverEscapement Escapement { get; set; }
         public IReadOnlyList<WatchSlot> Slots => _slots;
         public IReadOnlyList<WatchPart> Parts => _parts;
+        public WorkbenchTray LeftTray { get; set; }
+        public WorkbenchTray RightTray { get; set; }
+        public float CaseRadius { get; set; }
+
+        public void RepackTrays(Rect leftWatchLocalBounds, Rect rightWatchLocalBounds)
+        {
+            LeftTray?.PackIntoBounds(leftWatchLocalBounds, minScale: 0.12f);
+            RightTray?.PackIntoBounds(rightWatchLocalBounds, minScale: 0.12f);
+        }
 
         public void SetAudioProfile(WatchAudioProfileSO profile)
         {
