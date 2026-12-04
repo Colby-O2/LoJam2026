@@ -39,6 +39,14 @@ namespace Horology
         private GameObject _markerObj;
         private MeshRenderer _markerRenderer;
 
+        private static Material _sharedOutlineMat;
+        private static readonly int _outlineBaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int _outlineColorId = Shader.PropertyToID("_Color");
+
+        private GameObject _outlineRoot;
+        private readonly List<MeshRenderer> _outlineRenderers = new List<MeshRenderer>();
+        private MaterialPropertyBlock _outlinePropBlock;
+
         public Transform WatchRoot => transform.parent;
         private readonly List<WatchSlot> _blockers = new List<WatchSlot>();
         private readonly List<WatchSlot> _dependents = new List<WatchSlot>();
@@ -82,6 +90,103 @@ namespace Horology
 
             BuildSocketMarker(Mathf.Clamp(markerRadius, 0.10f, 0.48f), markerLocalOffset);
             SetHighlightState(SlotHighlightState.Hidden);
+        }
+
+        public void BuildOutlineFromPart(WatchPart templatePart)
+        {
+            if (templatePart == null || _outlineRoot != null) return;
+
+            _outlinePropBlock ??= new MaterialPropertyBlock();
+            _outlineRoot = new GameObject($"{_slotName}_Outline");
+            _outlineRoot.transform.SetParent(transform, false);
+            _outlineRoot.transform.localPosition = Vector3.zero;
+            _outlineRoot.transform.localRotation = Quaternion.identity;
+
+            Material mat = GetOrCreateOutlineMaterial();
+            MeshFilter[] filters = templatePart.GetComponentsInChildren<MeshFilter>(true);
+            Transform partRoot = templatePart.transform;
+
+            for (int i = 0; i < filters.Length; i++)
+            {
+                MeshFilter src = filters[i];
+                if (src == null || src.sharedMesh == null) continue;
+
+                string n = src.gameObject.name;
+                if (n == "DryBearingResidue" || n == "SpringFractureLine" || n == "MechanismCrack")
+                    continue;
+
+                GameObject ghost = new GameObject($"Ghost_{n}");
+                ghost.transform.SetParent(_outlineRoot.transform, false);
+
+                Matrix4x4 rel = partRoot.worldToLocalMatrix * src.transform.localToWorldMatrix;
+                ghost.transform.localPosition = rel.GetColumn(3);
+                ghost.transform.localRotation = rel.rotation;
+                ghost.transform.localScale = rel.lossyScale;
+
+                ghost.AddComponent<MeshFilter>().sharedMesh = src.sharedMesh;
+                MeshRenderer mr = ghost.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = mat;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                _outlineRenderers.Add(mr);
+            }
+
+            _outlineRoot.SetActive(false);
+        }
+
+        public void SetOutlineVisual(SlotHighlightState state, bool wrongToolHint = false)
+        {
+            SetHighlightState(state);
+
+            if (_outlineRoot == null) return;
+
+            bool show = state != SlotHighlightState.Hidden && !IsOccupied;
+            _outlineRoot.SetActive(show);
+            if (!show) return;
+
+            Color col;
+            if (wrongToolHint)
+            {
+                col = new Color(1.0f, 0.72f, 0.25f, 0.26f);
+            }
+            else
+            {
+                col = state switch
+                {
+                    SlotHighlightState.HoveredAvailable => new Color(0.35f, 1.0f, 0.55f, 0.62f),
+                    SlotHighlightState.Available => new Color(0.35f, 0.92f, 0.58f, 0.28f),
+                    SlotHighlightState.HoveredBlocked => new Color(1.0f, 0.35f, 0.35f, 0.50f),
+                    SlotHighlightState.Blocked => new Color(1.0f, 0.35f, 0.35f, 0.20f),
+                    _ => Color.clear
+                };
+            }
+
+            _outlinePropBlock ??= new MaterialPropertyBlock();
+            _outlinePropBlock.SetColor(_outlineBaseColorId, col);
+            _outlinePropBlock.SetColor(_outlineColorId, col);
+
+            for (int i = 0; i < _outlineRenderers.Count; i++)
+            {
+                if (_outlineRenderers[i] != null)
+                {
+                    _outlineRenderers[i].SetPropertyBlock(_outlinePropBlock);
+                }
+            }
+        }
+
+        private static Material GetOrCreateOutlineMaterial()
+        {
+            if (_sharedOutlineMat != null) return _sharedOutlineMat;
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            _sharedOutlineMat = new Material(shader);
+            _sharedOutlineMat.SetFloat("_Surface", 1.0f);
+            _sharedOutlineMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            _sharedOutlineMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            _sharedOutlineMat.SetInt("_ZWrite", 0);
+            _sharedOutlineMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            _sharedOutlineMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            return _sharedOutlineMat;
         }
 
         public void SetInstalledOffset(Vector3 offset) => _targetInstalledOffset = offset;

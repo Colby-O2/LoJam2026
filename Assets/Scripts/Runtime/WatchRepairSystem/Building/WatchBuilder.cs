@@ -845,8 +845,8 @@ namespace Horology
 
         private static void ApplyProceduralDamage(WatchBuildContext ctx)
         {
-            const string testSlotName = "EscapeWheel";
-            const PartDamageKind testDamage = PartDamageKind.DryBearing;
+            const string testSlotName = "Crown";
+            const PartDamageKind testDamage = PartDamageKind.LooseMechanism;
             const float testGapAngle = -1.5f;
             const float testGapHalfArc = 0.3f;
 
@@ -897,7 +897,7 @@ namespace Horology
                     return (rng.NextUInt() % 2u) == 0 ? PartDamageKind.BentPivot : PartDamageKind.DryBearing;
 
                 default:
-                    return PartDamageKind.BrokenMechanism;
+                    return PartDamageKind.LooseMechanism;
             }
         }
     }

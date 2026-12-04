@@ -1,7 +1,69 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Horology
 {
+    public class WatchPartVisualSnapshot : MonoBehaviour
+    {
+        public struct ChildState
+        {
+            public Transform Target;
+            public Vector3 LocalPos;
+            public Quaternion LocalRot;
+            public Vector3 LocalScale;
+            public MeshRenderer Renderer;
+            public Material OriginalMaterial;
+        }
+
+        private readonly List<ChildState> _states = new List<ChildState>();
+        private bool _captured;
+
+        public void CaptureIfNeeded()
+        {
+            if (_captured) return;
+            _captured = true;
+            _states.Clear();
+
+            Transform[] children = GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                Transform t = children[i];
+                if (t == transform) continue;
+
+                MeshRenderer mr = t.GetComponent<MeshRenderer>();
+                _states.Add(new ChildState
+                {
+                    Target = t,
+                    LocalPos = t.localPosition,
+                    LocalRot = t.localRotation,
+                    LocalScale = t.localScale,
+                    Renderer = mr,
+                    OriginalMaterial = mr != null ? mr.sharedMaterial : null
+                });
+            }
+        }
+
+        public void Restore()
+        {
+            if (!_captured) return;
+
+            for (int i = 0; i < _states.Count; i++)
+            {
+                ChildState s = _states[i];
+                if (s.Target == null) continue;
+
+                s.Target.localPosition = s.LocalPos;
+                s.Target.localRotation = s.LocalRot;
+                s.Target.localScale = s.LocalScale;
+
+                if (s.Renderer != null && s.OriginalMaterial != null)
+                {
+                    s.Renderer.sharedMaterial = s.OriginalMaterial;
+                }
+            }
+        }
+    }
+
     public static class WatchPartDamageVisuals
     {
         private static readonly Color DryResidueColor = new Color(0.28f, 0.22f, 0.16f, 1.0f);
@@ -11,6 +73,10 @@ namespace Horology
         public static void ApplyVisualDamage(WatchPart part)
         {
             if (part == null || !part.IsBroken) return;
+
+            WatchPartVisualSnapshot snapshot = part.GetComponent<WatchPartVisualSnapshot>()
+                ?? part.gameObject.AddComponent<WatchPartVisualSnapshot>();
+            snapshot.CaptureIfNeeded();
 
             switch (part.DamageKind)
             {
@@ -29,9 +95,8 @@ namespace Horology
                 case PartDamageKind.SnappedSpring:
                     ApplySnappedSpring(part.transform);
                     break;
-
-                case PartDamageKind.BrokenMechanism:
-                    ApplyBrokenMechanism(part.transform);
+                case PartDamageKind.LooseMechanism:
+                    ApplyLooseMechanism(part.transform);
                     break;
             }
 
@@ -46,11 +111,15 @@ namespace Horology
             for (int i = root.childCount - 1; i >= 0; i--)
             {
                 Transform child = root.GetChild(i);
-                if (child.name == "DryBearingResidue")
+                string n = child.name;
+                if (n == "DryBearingResidue" || n == "SpringFractureLine" || n == "LooseScrewHead")
                 {
                     Object.Destroy(child.gameObject);
                 }
             }
+
+            WatchPartVisualSnapshot snapshot = part.GetComponent<WatchPartVisualSnapshot>();
+            snapshot?.Restore();
 
             part.RefreshRenderers();
         }
@@ -138,35 +207,41 @@ namespace Horology
             );
         }
 
-        private static void ApplyBrokenMechanism(Transform root)
+        private static void ApplyLooseMechanism(Transform root)
         {
-            bool bentBlade = false;
-            Quaternion handBend = Quaternion.Euler(0.0f, 0.0f, 15.0f);
+            Quaternion cockedRot = Quaternion.Euler(0.0f, 0.0f, 8.5f);
+            Vector3 liftOffset = new Vector3(0.0f, 0.0f, -0.016f);
 
             for (int i = 0; i < root.childCount; i++)
             {
                 Transform child = root.GetChild(i);
-                if (child.name == "HandBlade")
-                {
-                    child.localPosition = handBend * child.localPosition;
-                    child.localRotation = handBend * child.localRotation;
-                    bentBlade = true;
-                }
+                child.localPosition = (cockedRot * child.localPosition) + liftOffset;
+                child.localRotation = cockedRot * child.localRotation;
             }
 
-            if (!bentBlade)
+            if (root.Find("LooseScrewHead") == null)
             {
+                Color screwSteel = new Color(0.76f, 0.78f, 0.84f, 1.0f);
+                Color slotDark = new Color(0.14f, 0.14f, 0.16f, 1.0f);
+
+                GameObject screw = WatchParts.CreatePrimitive(
+                    root, PrimitiveType.Cylinder,
+                    new Vector3(0.0f, 0.0f, -0.032f),
+                    Quaternion.Euler(90.0f, 0.0f, 0.0f),
+                    new Vector3(0.11f, 0.018f, 0.11f),
+                    screwSteel, "LooseScrewHead",
+                    keepCollider: false
+                );
+
                 WatchParts.CreatePrimitive(
-                    root, PrimitiveType.Cube,
-                    new Vector3(0.0f, 0.0f, -0.016f),
-                    Quaternion.Euler(0.0f, 0.0f, -40.0f),
-                    new Vector3(0.18f, 0.028f, 0.024f),
-                    FracturedMetal, "MechanismCrack",
+                    screw.transform, PrimitiveType.Cube,
+                    new Vector3(0.0f, -0.95f, 0.0f),
+                    Quaternion.Euler(0.0f, 28.0f, 0.0f),
+                    new Vector3(0.95f, 0.28f, 0.16f),
+                    slotDark, "LooseScrewSlot",
                     keepCollider: false
                 );
             }
-
-            TintAllRenderers(root, FracturedMetal, 0.35f);
         }
 
         private static void TintAllRenderers(Transform root, Color targetTint, float strength)

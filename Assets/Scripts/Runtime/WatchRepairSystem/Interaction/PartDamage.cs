@@ -7,7 +7,7 @@ namespace Horology
         BentPivot = 2,
         DryBearing = 3,
         SnappedSpring = 4,
-        BrokenMechanism = 5
+        LooseMechanism = 5
     }
 
     public static class PartDamageUtil
@@ -20,7 +20,7 @@ namespace Horology
                 PartDamageKind.BentPivot => "Bent Pivot",
                 PartDamageKind.DryBearing => "Dry Bearing",
                 PartDamageKind.SnappedSpring => "Snapped Spring",
-                PartDamageKind.BrokenMechanism => "Broken Mechanism",
+                PartDamageKind.LooseMechanism => "Loose Mechanism",
                 _ => "Good"
             };
         }
@@ -29,11 +29,11 @@ namespace Horology
         {
             return kind switch
             {
-                PartDamageKind.MissingTeeth => "Gear teeth sheared off — slips when gap reaches mesh",
-                PartDamageKind.BentPivot => "Arbor bent off-axis — binds once per revolution",
+                PartDamageKind.MissingTeeth => "Gear teeth sheared off — drag Spare Teeth with Tweezers [3] to repair",
+                PartDamageKind.BentPivot => "Arbor bent off-axis — Right-click with Tweezers [3] to straighten",
                 PartDamageKind.DryBearing => "Pivot starved of oil — high friction (apply Oiler [6] to fix)",
-                PartDamageKind.SnappedSpring => "Spring fractured — cannot store or return torque",
-                PartDamageKind.BrokenMechanism => "Structural fracture — mechanism will not actuate",
+                PartDamageKind.SnappedSpring => "Spring fractured — drag Spare Springs with Tweezers [3] to repair",
+                PartDamageKind.LooseMechanism => "Retaining screw backed out — Right-click with Screwdriver [2] to tighten",
                 _ => string.Empty
             };
         }

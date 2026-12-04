@@ -7,6 +7,7 @@ namespace Horology
     public class WatchInteractor : MonoBehaviour
     {
         [SerializeField] private float _maxInteractDistance = 50.0f;
+        [SerializeField] private float _dragSnapRadius = 0.38f;
         [SerializeField] private Color _hoverAvailableTint = new Color(0.45f, 1.0f, 0.55f, 1.0f);
         [SerializeField] private Color _hoverBlockedTint = new Color(1.0f, 0.35f, 0.35f, 1.0f);
         [SerializeField] private Color _hoverWrongToolTint = new Color(1.0f, 0.72f, 0.25f, 1.0f);
@@ -21,7 +22,14 @@ namespace Horology
         private WatchTooltipUI _tooltip;
         private WatchToolController _tools;
 
-        private WatchPart _heldPart;
+        private WatchPart _draggedPart;
+        private WatchSlot _dragSnapSlot;
+
+        private WatchRepairSupply _hoveredSupply;
+        private WatchRepairSupply _draggedSupply;
+        private GameObject _draggedSupplyVisual;
+        private WatchPart _supplyTargetPart;
+
         private WatchPart _hoveredPart;
         private WatchDebrisItem _hoveredDebris;
         private WatchDebrisItem _grabbedDebrisItem;
@@ -30,8 +38,6 @@ namespace Horology
         private WatchToolObject _hoveredTool;
         private DebrisBody _grabbedDebris;
         private MaterialPropertyBlock _hoverPropBlock;
-
-        private readonly List<WatchPart> _trayBuffer = new List<WatchPart>();
 
         private WatchToolType ActiveTool => _tools != null ? _tools.ActiveTool : WatchToolType.Hand;
         private bool IsMagnifierActive => _tools != null && _tools.IsMagnifierActive;
@@ -43,6 +49,10 @@ namespace Horology
             _debris = ctrl != null ? ctrl.GetComponent<WatchDebrisSystem>() : null;
             _tools = tools;
             _tooltip = tooltip;
+
+            float benchZ = _tools != null ? _tools.BenchSurfaceZ : (ctrl != null ? ctrl.Sim.DialZ - 0.10f : -0.5f);
+            WatchRepairSupply.EnsureWorkbenchSupplies(transform, benchZ, Camera.main);
+            RefreshSlotOutlines(null);
         }
 
         private void Awake()
@@ -70,54 +80,26 @@ namespace Horology
                 if (kb.tKey.wasPressedThisFrame) _debris.ClearAllDebris();
             }
 
-            if (_tools != null)
+            if (_tools != null && _draggedPart == null && _draggedSupply == null)
             {
-                if (kb.digit1Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Hand); RefreshSlotMarkers(_hoveredSlot); }
-                if (kb.digit2Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Screwdriver); RefreshSlotMarkers(_hoveredSlot); }
-                if (kb.digit3Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Tweezers); RefreshSlotMarkers(_hoveredSlot); }
-                if (kb.digit4Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.HandPuller); RefreshSlotMarkers(_hoveredSlot); }
-                if (kb.digit5Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.MagnifyingGlass); RefreshSlotMarkers(_hoveredSlot); }
-                if (kb.digit6Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Oiler); RefreshSlotMarkers(_hoveredSlot); }
+                if (kb.digit1Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Hand); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit2Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Screwdriver); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit3Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Tweezers); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit4Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.HandPuller); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit5Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.MagnifyingGlass); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit6Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Oiler); RefreshSlotOutlines(_hoveredSlot); }
             }
 
             if (kb.escapeKey.wasPressedThisFrame)
             {
-                if (_heldPart != null) ReleaseHeldPart();
-                else _tools?.PutDownCurrentTool();
+                if (_draggedSupply != null) CancelSupplyDrag();
+                else if (_draggedPart != null) CancelPartDrag();
+                else
+                {
+                    _tools?.PutDownCurrentTool();
+                    RefreshSlotOutlines(_hoveredSlot);
+                }
             }
-
-            if (kb.rightArrowKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame)
-                CycleTraySelection(1);
-            else if (kb.leftArrowKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame)
-                CycleTraySelection(-1);
-        }
-
-        private void CycleTraySelection(int step)
-        {
-            if (_ctrl == null) return;
-
-            _trayBuffer.Clear();
-            IReadOnlyList<WatchPart> parts = _ctrl.Parts;
-            for (int i = 0; i < parts.Count; i++)
-            {
-                if (parts[i] != null && parts[i].IsOnTray) _trayBuffer.Add(parts[i]);
-            }
-            if (_trayBuffer.Count == 0) return;
-
-            _trayBuffer.Sort((a, b) =>
-            {
-                int sideA = a.TrayPos.x < 0.0f ? 0 : 1;
-                int sideB = b.TrayPos.x < 0.0f ? 0 : 1;
-                if (sideA != sideB) return sideA.CompareTo(sideB);
-                if (Mathf.Abs(a.TrayPos.y - b.TrayPos.y) > 0.28f) return b.TrayPos.y.CompareTo(a.TrayPos.y);
-                return a.TrayPos.x.CompareTo(b.TrayPos.x);
-            });
-
-            int nextIdx = _heldPart == null
-                ? (step > 0 ? 0 : _trayBuffer.Count - 1)
-                : (_trayBuffer.IndexOf(_heldPart) < 0 ? 0 : (_trayBuffer.IndexOf(_heldPart) + step + _trayBuffer.Count) % _trayBuffer.Count);
-
-            PickUpPart(_trayBuffer[nextIdx]);
         }
 
         private void HandleMouseInteraction()
@@ -129,7 +111,12 @@ namespace Horology
             Vector2 mousePos = mouse.position.ReadValue();
             Ray ray = cam.ScreenPointToRay(mousePos);
 
+            if (HandleDebrisGrab(mouse, ray)) return;
+            if (HandleSupplyDrag(mouse, ray, cam)) return;
+            if (HandlePartDrag(mouse, ray, mousePos, cam)) return;
+
             WatchToolObject hitTool = null;
+            WatchRepairSupply hitSupply = null;
             WatchDebrisItem hitDebris = null;
             WatchPart hitPart = null;
             WatchSlot hitSlot = null;
@@ -141,9 +128,15 @@ namespace Horology
             if (hasHit)
             {
                 WatchToolObject tool = hit.collider.GetComponentInParent<WatchToolObject>();
+                WatchRepairSupply supply = hit.collider.GetComponentInParent<WatchRepairSupply>();
+
                 if (tool != null && !tool.IsHeld && tool.transform.IsChildOf(transform))
                 {
                     hitTool = tool;
+                }
+                else if (supply != null && supply.transform.IsChildOf(transform))
+                {
+                    hitSupply = supply;
                 }
                 else
                 {
@@ -174,27 +167,39 @@ namespace Horology
             }
 
             UpdateHeldToolPosition(ray, hasHit, hit, cam);
-            if (HandleDebrisGrab(mouse, ray)) return;
 
             if (mouse.rightButton.wasPressedThisFrame)
             {
-                if (_heldPart != null)
+                if (ActiveTool == WatchToolType.Tweezers && hitPart != null && hitPart.DamageKind == PartDamageKind.BentPivot)
                 {
-                    ReleaseHeldPart();
+                    hitPart.ClearDamage();
+                    _tools?.TriggerActiveToolAnimation();
+                    _ctrl?.Audio?.PlayTimeSetClick();
+                    Debug.Log($"Straightened Bent Pivot on {hitPart.PartName} with Tweezers!");
                     return;
                 }
+
+                if (ActiveTool == WatchToolType.Screwdriver && hitPart != null && hitPart.DamageKind == PartDamageKind.LooseMechanism)
+                {
+                    hitPart.ClearDamage();
+                    _tools?.TriggerActiveToolAnimation();
+                    _ctrl?.Audio?.PlayPartInstalled(WatchPartKind.Screw);
+                    Debug.Log($"Tightened Loose Mechanism on {hitPart.PartName} with Screwdriver!");
+                    return;
+                }
+
                 if (hitControl == null && _tools != null && (_tools.HeldTool != null || _tools.IsMagnifierActive))
                 {
                     _tools.PutDownCurrentTool();
-                    RefreshSlotMarkers(_hoveredSlot);
+                    RefreshSlotOutlines(_hoveredSlot);
                     return;
                 }
             }
 
-            UpdateHoverHighlight(hitTool, hitPart, hitSlot, hitControl != null && hitControl.BlocksPartToggle ? hitControl : null, hitDebris);
-            UpdateTooltip(hitTool, hitPart, hitSlot, hitControl, hitDebris, mousePos);
+            UpdateHoverHighlight(hitTool, hitSupply, hitPart, hitSlot, hitControl != null && hitControl.BlocksPartToggle ? hitControl : null, hitDebris);
+            UpdateTooltip(hitTool, hitSupply, hitPart, hitSlot, hitControl, hitDebris, mousePos);
 
-            bool controlActive = _heldPart == null && hitControl != null && hitControl.IsActive();
+            bool controlActive = hitControl != null && hitControl.IsActive();
             if (controlActive)
             {
                 float scrollY = mouse.scroll.ReadValue().y;
@@ -216,11 +221,17 @@ namespace Horology
             if (hitTool != null && _tools != null)
             {
                 _tools.PickUpTool(hitTool);
-                RefreshSlotMarkers(_hoveredSlot);
+                RefreshSlotOutlines(_hoveredSlot);
                 return;
             }
 
-            if (hitDebris != null && _heldPart == null)
+            if (hitSupply != null)
+            {
+                TryStartSupplyDrag(hitSupply, ray);
+                return;
+            }
+
+            if (hitDebris != null)
             {
                 if (ActiveTool == WatchToolType.Tweezers && hitDebris.Body != null)
                 {
@@ -236,30 +247,6 @@ namespace Horology
                 return;
             }
 
-            if (_heldPart != null)
-            {
-                if (hitSlot != null)
-                {
-                    if (hitSlot.TryInstall(_heldPart, ActiveTool, ToolCatalog))
-                    {
-                        _tools?.TriggerActiveToolAnimation();
-                        ClearPartTint(_heldPart);
-                        _heldPart = null;
-                        RefreshSlotMarkers(null);
-                    }
-                    return;
-                }
-
-                if (hitPart != null && hitPart.IsOnTray && hitPart != _heldPart)
-                {
-                    PickUpPart(hitPart);
-                    return;
-                }
-
-                ReleaseHeldPart();
-                return;
-            }
-
             if (hitControl != null && hitControl.BlocksPartToggle)
             {
                 if (controlActive) hitControl.OnLeftClick?.Invoke();
@@ -268,7 +255,7 @@ namespace Horology
             {
                 if (hitPart.IsOnTray)
                 {
-                    PickUpPart(hitPart);
+                    TryStartPartDrag(hitPart, ray);
                 }
                 else if (ActiveTool == WatchToolType.Oiler)
                 {
@@ -296,11 +283,369 @@ namespace Horology
                 else if (hitPart.CurrentSlot != null && hitPart.CurrentSlot.TryRemove(ActiveTool, ToolCatalog) != null)
                 {
                     _tools?.TriggerActiveToolAnimation();
+                    RefreshSlotOutlines(null);
                 }
             }
             else if (controlActive)
             {
                 hitControl.OnLeftClick?.Invoke();
+            }
+        }
+
+        private void TryStartSupplyDrag(WatchRepairSupply supply, Ray ray)
+        {
+            if (ActiveTool != WatchToolType.Tweezers)
+            {
+                _ctrl?.Audio?.PlayPartBlocked();
+                return;
+            }
+
+            _draggedSupply = supply;
+            _supplyTargetPart = null;
+            _draggedSupplyVisual = supply.CreateDraggedVisual(transform);
+            _draggedSupplyVisual.transform.position = GetDragWorldPoint(ray, supply.transform.position);
+            _tools?.HeldTool?.SetPinching(true);
+        }
+
+        private bool HandleSupplyDrag(Mouse mouse, Ray ray, Camera cam)
+        {
+            if (_draggedSupply == null) return false;
+
+            if (mouse.rightButton.wasPressedThisFrame || ActiveTool != WatchToolType.Tweezers)
+            {
+                CancelSupplyDrag();
+                return true;
+            }
+
+            Vector3 cursorWorld = GetDragWorldPoint(ray, _draggedSupplyVisual != null ? _draggedSupplyVisual.transform.position : Vector3.zero);
+            if (_draggedSupplyVisual != null)
+            {
+                _draggedSupplyVisual.transform.position = cursorWorld;
+            }
+
+            Vector3 toolLocal = transform.InverseTransformPoint(cursorWorld);
+            if (_tools?.HeldTool != null)
+            {
+                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(toolLocal, cam, 1.15f));
+                _tools.HeldTool.SetPinching(true);
+            }
+            if (_tools?.HeldMagnifier != null)
+            {
+                _tools.HeldMagnifier.UpdateHeldTarget(ClampAwayFromCamera(toolLocal + new Vector3(0.0f, 0.0f, -0.34f), cam, 0.65f));
+            }
+
+            WatchPart nextTarget = null;
+            Transform watchTf = _ctrl != null ? _ctrl.transform : null;
+            if (Physics.Raycast(ray, out RaycastHit hit, _maxInteractDistance))
+            {
+                WatchPart p = hit.collider.GetComponentInParent<WatchPart>();
+                if (p != null && (p.transform.IsChildOf(transform) || (watchTf != null && p.transform.IsChildOf(watchTf))))
+                {
+                    nextTarget = p;
+                }
+            }
+
+            if (_supplyTargetPart != nextTarget)
+            {
+                if (_supplyTargetPart != null) ClearPartTint(_supplyTargetPart);
+                _supplyTargetPart = nextTarget;
+            }
+
+            if (_supplyTargetPart != null)
+            {
+                Color tint = _draggedSupply.CanRepair(_supplyTargetPart) ? _hoverAvailableTint : _hoverBlockedTint;
+                ApplyRenderersTint(_supplyTargetPart.Renderers, tint);
+            }
+
+            _tooltip?.Hide();
+
+            if (!mouse.leftButton.isPressed)
+            {
+                WatchRepairSupply supply = _draggedSupply;
+                WatchPart target = _supplyTargetPart;
+
+                CancelSupplyDrag();
+
+                if (target != null && supply.CanRepair(target))
+                {
+                    target.ClearDamage();
+                    _tools?.TriggerActiveToolAnimation();
+                    _ctrl?.Audio?.PlayPartInstalled(target.Kind);
+                    Debug.Log($"Repaired {PartDamageUtil.GetDisplayLabel(supply.RepairsDamage)} on {target.PartName} using {supply.DisplayName}!");
+                }
+                else if (target != null)
+                {
+                    _ctrl?.Audio?.PlayPartBlocked();
+                }
+
+                return true;
+            }
+
+            return true;
+        }
+
+        private void CancelSupplyDrag()
+        {
+            if (_supplyTargetPart != null)
+            {
+                ClearPartTint(_supplyTargetPart);
+                _supplyTargetPart = null;
+            }
+            if (_draggedSupplyVisual != null)
+            {
+                Destroy(_draggedSupplyVisual);
+                _draggedSupplyVisual = null;
+            }
+            _draggedSupply = null;
+            _tools?.HeldTool?.SetPinching(false);
+        }
+
+        private void TryStartPartDrag(WatchPart part, Ray ray)
+        {
+            SlotActionFailure status = EvaluateTrayPartStatus(part);
+            if (status != SlotActionFailure.None)
+            {
+                _ctrl?.Audio?.PlayPartBlocked();
+                return;
+            }
+
+            _draggedPart = part;
+            _dragSnapSlot = null;
+
+            Vector3 startWorld = GetDragWorldPoint(ray, part.transform.position);
+            _draggedPart.BeginDrag(startWorld);
+            ApplyRenderersTint(_draggedPart.Renderers, _heldPartTint);
+            _tools?.HeldTool?.SetPinching(true);
+            RefreshSlotOutlines(null);
+        }
+
+        private bool HandlePartDrag(Mouse mouse, Ray ray, Vector2 mousePos, Camera cam)
+        {
+            if (_draggedPart == null) return false;
+
+            if (mouse.rightButton.wasPressedThisFrame)
+            {
+                CancelPartDrag();
+                return true;
+            }
+
+            Vector3 cursorWorld = GetDragWorldPoint(ray, _draggedPart.transform.position);
+            WatchSlot targetSlot = FindBestSnapSlot(_draggedPart, ray, cursorWorld);
+
+            if (_dragSnapSlot != targetSlot)
+            {
+                _dragSnapSlot = targetSlot;
+                RefreshSlotOutlines(_dragSnapSlot);
+            }
+
+            Vector3 displayWorld = cursorWorld;
+            if (_dragSnapSlot != null && _ctrl != null)
+            {
+                Vector3 slotWorld = _ctrl.transform.TransformPoint(_dragSnapSlot.InstalledPos);
+                displayWorld = Vector3.Lerp(cursorWorld, slotWorld, 0.72f);
+            }
+
+            _draggedPart.UpdateDragWorldPosition(displayWorld);
+
+            Vector3 toolLocal = transform.InverseTransformPoint(displayWorld);
+            if (_tools?.HeldTool != null)
+            {
+                _tools.HeldTool.UpdateHeldTarget(ClampAwayFromCamera(toolLocal, cam, 1.15f));
+                _tools.HeldTool.SetPinching(true);
+            }
+            if (_tools?.HeldMagnifier != null)
+            {
+                _tools.HeldMagnifier.UpdateHeldTarget(ClampAwayFromCamera(toolLocal + new Vector3(0.0f, 0.0f, -0.34f), cam, 0.65f));
+            }
+
+            if (_tooltip != null)
+            {
+                if (_dragSnapSlot != null)
+                    _tooltip.ShowSlot(_dragSnapSlot, _draggedPart, ActiveTool, ToolCatalog, mousePos);
+                else
+                    _tooltip.Hide();
+            }
+
+            if (!mouse.leftButton.isPressed)
+            {
+                WatchPart part = _draggedPart;
+                WatchSlot dropSlot = _dragSnapSlot;
+
+                _draggedPart = null;
+                _dragSnapSlot = null;
+                part.EndDrag();
+                ClearPartTint(part);
+                _tools?.HeldTool?.SetPinching(false);
+
+                if (dropSlot != null && dropSlot.TryInstall(part, ActiveTool, ToolCatalog))
+                {
+                    _tools?.TriggerActiveToolAnimation();
+                }
+
+                RefreshSlotOutlines(null);
+                return true;
+            }
+
+            return true;
+        }
+
+        private void CancelPartDrag()
+        {
+            if (_draggedPart == null) return;
+
+            _draggedPart.EndDrag();
+            ClearPartTint(_draggedPart);
+            _draggedPart = null;
+            _dragSnapSlot = null;
+            _tools?.HeldTool?.SetPinching(false);
+            RefreshSlotOutlines(null);
+        }
+
+        private Vector3 GetDragWorldPoint(Ray ray, Vector3 fallbackWorld)
+        {
+            float hoverZ = _ctrl != null ? _ctrl.Sim.DialZ - 0.14f : -0.55f;
+            Transform refTf = _ctrl != null ? _ctrl.transform : transform;
+            Plane dragPlane = new Plane(refTf.forward, refTf.TransformPoint(new Vector3(0.0f, 0.0f, hoverZ)));
+            return dragPlane.Raycast(ray, out float enter) && enter > 0.0f
+                ? ray.GetPoint(enter)
+                : fallbackWorld;
+        }
+
+        private WatchSlot FindBestSnapSlot(WatchPart part, Ray ray, Vector3 cursorWorld)
+        {
+            if (_ctrl == null || part == null) return null;
+
+            Transform watchTf = _ctrl.transform;
+
+            if (Physics.Raycast(ray, out RaycastHit hit, _maxInteractDistance))
+            {
+                WatchSlot direct = hit.collider.GetComponentInParent<WatchSlot>();
+                if (direct != null && !direct.IsOccupied && direct.transform.IsChildOf(watchTf)
+                    && direct.AcceptsSpec(part.Spec)
+                    && direct.CanInstall(part, ActiveTool, ToolCatalog, out _, out _, out _))
+                {
+                    return direct;
+                }
+            }
+
+            Vector3 localCursor = watchTf.InverseTransformPoint(cursorWorld);
+            IReadOnlyList<WatchSlot> slots = _ctrl.Slots;
+            WatchSlot best = null;
+            float bestDistSq = _dragSnapRadius * _dragSnapRadius;
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                WatchSlot slot = slots[i];
+                if (slot == null || slot.IsOccupied || !slot.AcceptsSpec(part.Spec)) continue;
+                if (!slot.CanInstall(part, ActiveTool, ToolCatalog, out _, out _, out _)) continue;
+
+                float dx = localCursor.x - slot.InstalledPos.x;
+                float dy = localCursor.y - slot.InstalledPos.y;
+                float distSq = dx * dx + dy * dy;
+                if (distSq < bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    best = slot;
+                }
+            }
+
+            return best;
+        }
+
+        private SlotActionFailure EvaluateTrayPartStatus(WatchPart part)
+        {
+            if (_ctrl == null || part == null) return SlotActionFailure.IncompatibleSpec;
+
+            IReadOnlyList<WatchSlot> slots = _ctrl.Slots;
+            bool sawWrongTool = false;
+            bool sawCompatible = false;
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                WatchSlot slot = slots[i];
+                if (slot == null || slot.IsOccupied || !slot.AcceptsSpec(part.Spec)) continue;
+
+                sawCompatible = true;
+                if (slot.CanInstall(part, ActiveTool, ToolCatalog, out SlotActionFailure failure, out _, out _))
+                {
+                    return SlotActionFailure.None;
+                }
+
+                if (failure == SlotActionFailure.WrongTool)
+                {
+                    sawWrongTool = true;
+                }
+            }
+
+            if (sawWrongTool) return SlotActionFailure.WrongTool;
+            return sawCompatible ? SlotActionFailure.BlockedByParts : SlotActionFailure.IncompatibleSpec;
+        }
+
+        private WatchPart FindMatchingTrayPart(WatchSlot slot)
+        {
+            if (_ctrl == null || slot == null) return null;
+            IReadOnlyList<WatchPart> parts = _ctrl.Parts;
+
+            for (int i = 0; i < parts.Count; i++)
+            {
+                WatchPart p = parts[i];
+                if (p != null && p.IsOnTray && slot.AcceptsSpec(p.Spec))
+                    return p;
+            }
+            return null;
+        }
+
+        private void RefreshSlotOutlines(WatchSlot hoveredSlot)
+        {
+            if (_ctrl == null) return;
+            IReadOnlyList<WatchSlot> slots = _ctrl.Slots;
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                WatchSlot slot = slots[i];
+                if (slot == null || slot.IsOccupied)
+                {
+                    slot?.SetOutlineVisual(SlotHighlightState.Hidden);
+                    continue;
+                }
+
+                if (_draggedPart != null)
+                {
+                    if (!slot.AcceptsSpec(_draggedPart.Spec))
+                    {
+                        slot.SetOutlineVisual(SlotHighlightState.Hidden);
+                        continue;
+                    }
+
+                    bool canInstall = slot.CanInstall(_draggedPart, ActiveTool, ToolCatalog, out _, out _, out _);
+                    bool isHovered = slot == hoveredSlot;
+
+                    slot.SetOutlineVisual(canInstall
+                        ? (isHovered ? SlotHighlightState.HoveredAvailable : SlotHighlightState.Available)
+                        : (isHovered ? SlotHighlightState.HoveredBlocked : SlotHighlightState.Blocked));
+                    continue;
+                }
+
+                WatchPart trayMatch = FindMatchingTrayPart(slot);
+                if (trayMatch == null)
+                {
+                    slot.SetOutlineVisual(SlotHighlightState.Hidden);
+                    continue;
+                }
+
+                bool readyWithTool = slot.CanInstall(trayMatch, ActiveTool, ToolCatalog, out SlotActionFailure failure, out _, out _);
+                if (readyWithTool)
+                {
+                    slot.SetOutlineVisual(slot == hoveredSlot ? SlotHighlightState.HoveredAvailable : SlotHighlightState.Available);
+                }
+                else if (failure == SlotActionFailure.WrongTool)
+                {
+                    slot.SetOutlineVisual(SlotHighlightState.Available, wrongToolHint: true);
+                }
+                else
+                {
+                    slot.SetOutlineVisual(SlotHighlightState.Hidden);
+                }
             }
         }
 
@@ -332,7 +677,7 @@ namespace Horology
             {
                 Vector3 toolPos = ClampAwayFromCamera(localPos, cam, 1.15f);
                 _tools.HeldTool.UpdateHeldTarget(toolPos);
-                _tools.HeldTool.SetPinching(_grabbedDebris != null || _heldPart != null);
+                _tools.HeldTool.SetPinching(_grabbedDebris != null || _draggedPart != null || _draggedSupply != null);
             }
 
             if (_tools.HeldMagnifier != null)
@@ -406,6 +751,7 @@ namespace Horology
 
         private void UpdateTooltip(
             WatchToolObject hitTool,
+            WatchRepairSupply hitSupply,
             WatchPart hitPart,
             WatchSlot hitSlot,
             WatchControl hitControl,
@@ -416,68 +762,27 @@ namespace Horology
 
             if (hitTool != null)
                 _tooltip.ShowTool(hitTool, ToolCatalog, mousePos);
-            else if (hitSlot != null && _heldPart != null)
-                _tooltip.ShowSlot(hitSlot, _heldPart, ActiveTool, ToolCatalog, mousePos);
+            else if (hitSupply != null)
+                _tooltip.ShowSupply(hitSupply, ActiveTool, ToolCatalog, mousePos);
             else if (hitDebris != null)
                 _tooltip.ShowDebris(hitDebris, ActiveTool, ToolCatalog, mousePos);
             else if (hitPart != null)
                 _tooltip.ShowPart(hitPart, hitControl, ActiveTool, ToolCatalog, IsMagnifierActive, mousePos);
+            else if (hitSlot != null)
+            {
+                WatchPart match = FindMatchingTrayPart(hitSlot);
+                if (match != null) _tooltip.ShowSlot(hitSlot, match, ActiveTool, ToolCatalog, mousePos);
+                else _tooltip.Hide();
+            }
             else if (hitControl != null)
                 _tooltip.ShowControl(hitControl, mousePos);
             else
                 _tooltip.Hide();
         }
 
-        private void PickUpPart(WatchPart part)
-        {
-            if (_heldPart != null)
-            {
-                _heldPart.SetHeld(false);
-                ClearPartTint(_heldPart);
-            }
-
-            _heldPart = part;
-            _heldPart.SetHeld(true);
-            ApplyRenderersTint(_heldPart.Renderers, _heldPartTint);
-            RefreshSlotMarkers(null);
-        }
-
-        private void ReleaseHeldPart()
-        {
-            if (_heldPart != null)
-            {
-                _heldPart.SetHeld(false);
-                ClearPartTint(_heldPart);
-                _heldPart = null;
-            }
-            RefreshSlotMarkers(null);
-        }
-
-        private void RefreshSlotMarkers(WatchSlot hoveredSlot)
-        {
-            if (_ctrl == null) return;
-            IReadOnlyList<WatchSlot> slots = _ctrl.Slots;
-
-            for (int i = 0; i < slots.Count; i++)
-            {
-                WatchSlot slot = slots[i];
-                if (_heldPart == null || slot.IsOccupied || !slot.AcceptsSpec(_heldPart.Spec))
-                {
-                    slot.SetHighlightState(SlotHighlightState.Hidden);
-                    continue;
-                }
-
-                bool canInstall = slot.CanInstall(_heldPart, ActiveTool, ToolCatalog, out _, out _, out _);
-                bool isHovered = slot == hoveredSlot;
-
-                slot.SetHighlightState(canInstall
-                    ? (isHovered ? SlotHighlightState.HoveredAvailable : SlotHighlightState.Available)
-                    : (isHovered ? SlotHighlightState.HoveredBlocked : SlotHighlightState.Blocked));
-            }
-        }
-
         private void UpdateHoverHighlight(
             WatchToolObject nextTool,
+            WatchRepairSupply nextSupply,
             WatchPart nextPart,
             WatchSlot nextSlot,
             WatchControl nextBlockingControl,
@@ -498,12 +803,22 @@ namespace Horology
                 }
             }
 
+            if (_hoveredSupply != nextSupply)
+            {
+                if (_hoveredSupply != null) ClearRenderersTint(_hoveredSupply.Renderers);
+                _hoveredSupply = nextSupply;
+            }
+
+            if (_hoveredSupply != null)
+            {
+                Color supplyTint = ActiveTool == WatchToolType.Tweezers ? _hoverAvailableTint : _hoverWrongToolTint;
+                ApplyRenderersTint(_hoveredSupply.Renderers, supplyTint);
+            }
+
             if (_hoveredDebris != nextDebris)
             {
                 if (_hoveredDebris != null && _hoveredDebris.Renderer != null)
-                {
                     _hoveredDebris.Renderer.SetPropertyBlock(null);
-                }
                 _hoveredDebris = nextDebris;
             }
 
@@ -516,7 +831,7 @@ namespace Horology
             if (_hoveredSlot != nextSlot)
             {
                 _hoveredSlot = nextSlot;
-                if (_heldPart != null) RefreshSlotMarkers(_hoveredSlot);
+                RefreshSlotOutlines(_hoveredSlot);
             }
 
             if (_hoveredPart != nextPart)
@@ -524,16 +839,34 @@ namespace Horology
                 if (_hoveredPart != null)
                 {
                     _hoveredPart.SetHovered(false);
-                    if (_hoveredPart != _heldPart) ClearPartTint(_hoveredPart);
+                    ClearPartTint(_hoveredPart);
                 }
                 _hoveredPart = nextPart;
                 if (_hoveredPart != null) _hoveredPart.SetHovered(true);
             }
 
-            if (_hoveredPart != null && _hoveredPart != _heldPart)
+            if (_hoveredPart != null)
             {
                 Color tint = _hoverAvailableTint;
-                if (!_hoveredPart.IsOnTray && _hoveredPart.CurrentSlot != null)
+                bool canRightClickRepair =
+                    (ActiveTool == WatchToolType.Tweezers && _hoveredPart.DamageKind == PartDamageKind.BentPivot)
+                    || (ActiveTool == WatchToolType.Screwdriver && _hoveredPart.DamageKind == PartDamageKind.LooseMechanism);
+
+                if (canRightClickRepair)
+                {
+                    tint = _hoverAvailableTint;
+                }
+                else if (_hoveredPart.IsOnTray)
+                {
+                    SlotActionFailure status = EvaluateTrayPartStatus(_hoveredPart);
+                    tint = status switch
+                    {
+                        SlotActionFailure.None => _hoverAvailableTint,
+                        SlotActionFailure.WrongTool => _hoverWrongToolTint,
+                        _ => _hoverBlockedTint
+                    };
+                }
+                else if (_hoveredPart.CurrentSlot != null)
                 {
                     if (ActiveTool == WatchToolType.Oiler)
                     {
@@ -548,11 +881,6 @@ namespace Horology
                     }
                 }
                 ApplyRenderersTint(_hoveredPart.Renderers, tint);
-            }
-
-            if (_heldPart != null)
-            {
-                ApplyRenderersTint(_heldPart.Renderers, _heldPartTint);
             }
 
             if (_hoveredControl != nextBlockingControl)

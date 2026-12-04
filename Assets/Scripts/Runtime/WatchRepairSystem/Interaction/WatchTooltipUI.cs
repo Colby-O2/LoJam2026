@@ -59,7 +59,7 @@ namespace Horology
             bool showBrokenBadge = part.IsBroken && (
                 magnifierActive
                 || part.DamageKind == PartDamageKind.MissingTeeth
-                || part.DamageKind == PartDamageKind.BrokenMechanism
+                || part.DamageKind == PartDamageKind.LooseMechanism
             );
             
             _visible = true;
@@ -267,6 +267,33 @@ namespace Horology
             _statusLine = ready ? cat.ControlStatusReady : cat.ControlStatusUnavailable;
             _statusColor = ready ? new Color(0.55f, 0.95f, 0.62f, 1.0f) : new Color(1.0f, 0.45f, 0.45f, 1.0f);
             _hintLine = found ? entry.ControlHint : string.Empty;
+        }
+
+        public void ShowSupply(WatchRepairSupply supply, WatchToolType activeTool, WatchToolCatalogSO toolCatalog, Vector2 screenPos)
+        {
+            if (supply == null) { _visible = false; return; }
+
+            _visible = true;
+            _screenAnchor = screenPos;
+            _title = supply.DisplayName;
+            _subtitle = "Bench Supply";
+            _description = supply.Description;
+
+            if (activeTool == WatchToolType.Tweezers)
+            {
+                _statusLine = "Ready to Use";
+                _statusColor = new Color(0.55f, 0.95f, 0.62f, 1.0f);
+                _hintLine = "Hold Left-click & drag onto a damaged part (installed or on tray)";
+            }
+            else
+            {
+                WatchToolCatalogSO.ToolDefinition def = toolCatalog != null
+                    ? toolCatalog.GetToolDefinition(WatchToolType.Tweezers)
+                    : default;
+                _statusLine = $"Requires: {def.DisplayName} [{def.HotkeyLabel}]";
+                _statusColor = new Color(1.0f, 0.72f, 0.28f, 1.0f);
+                _hintLine = $"Pick up {def.DisplayName} from the rack or press [{def.HotkeyLabel}]";
+            }
         }
 
         private void OnDestroy()
