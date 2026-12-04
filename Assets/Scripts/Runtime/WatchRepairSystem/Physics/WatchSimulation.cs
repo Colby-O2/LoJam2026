@@ -255,6 +255,12 @@ namespace Horology
                 _windingDrive.ClampTargetLead(0.12f);
             }
 
+            bool hasDebris = Debris.Count > 0;
+            if (hasDebris)
+            {
+                DebrisContactSolver.PrepareFixedStep(Debris, Pillars, GearColliders, Escapement, fixedDt);
+            }
+
             for (int s = 0; s < substeps; s++)
             {
                 for (int i = 0; i < Mainsprings.Count; i++) Mainsprings[i].ApplyTorque();
@@ -282,17 +288,33 @@ namespace Horology
                     brakedBalance.AngularVelocity = 0.0f;
                 }
 
-                for (int i = 0; i < Bodies.Count; i++) Bodies[i].IntegrateVelocity(dt);
+                for (int i = 0; i < Bodies.Count; i++)
+                {
+                    Bodies[i].IntegrateVelocity(dt);
+                    Bodies[i].ResetSolverImpulses();
+                }
                 for (int i = 0; i < Debris.Count; i++) Debris[i].IntegrateVelocity(dt);
+
+                if (hasDebris)
+                {
+                    DebrisContactSolver.BuildSubstepContacts(
+                        Debris, Escapement, MainplateZ, DialZ, EnforceDialZBound, CaseInnerRadius
+                    );
+                }
 
                 for (int iter = 0; iter < solverIterations; iter++)
                 {
                     for (int i = 0; i < Meshes.Count; i++) Meshes[i].Solve(dt);
                     for (int i = 0; i < Clutches.Count; i++) Clutches[i].Solve(dt);
+                    for (int i = 0; i < Bodies.Count; i++) Bodies[i].SolveBearingFriction(dt);
 
                     RatchetCoupling?.SolveConstraint();
                     Escapement?.Solve(dt);
-                    DebrisContactSolver.Solve(Debris, Pillars, GearColliders, MainplateZ, DialZ, EnforceDialZBound, CaseInnerRadius, dt);
+
+                    if (hasDebris)
+                    {
+                        DebrisContactSolver.SolveVelocityConstraints(dt);
+                    }
 
                     if (brakedBalance != null) brakedBalance.AngularVelocity = 0.0f;
                 }

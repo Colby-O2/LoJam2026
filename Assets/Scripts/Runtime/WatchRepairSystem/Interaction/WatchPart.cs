@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Horology
 {
@@ -23,6 +24,11 @@ namespace Horology
         private bool _alignUprightOnTray;
         private bool _isHeld;
         private bool _isHovered;
+        private bool _isDragging;
+        private Vector3 _dragWorldTarget;
+        private Collider[] _colliders;
+        private float _lubrication = 1.0f;
+        private bool _hasBearing;
 
         private float _animT;
         private float _blockedShakeTimer;
@@ -46,6 +52,9 @@ namespace Horology
         public float MissingToothHalfArc => _missingToothHalfArc;
         public bool IsBroken => _damageKind != PartDamageKind.None;
         public IReadOnlyList<MeshRenderer> Renderers => _renderers;
+        public bool IsDragging => _isDragging;
+        public float Lubrication => _lubrication;
+        public bool HasBearing => _hasBearing || _currentSlot?.LinkedBody != null;
 
         public void Initialize(
                     string partName,
@@ -61,13 +70,59 @@ namespace Horology
             _damageKind = damageKind;
         }
 
+        public void SetHasBearing(bool hasBearing) => _hasBearing = hasBearing;
+
+        public bool ApplyOil(float amount = 0.35f)
+        {
+            if (!HasBearing || _lubrication >= 0.995f) return false;
+
+            _lubrication = Mathf.Clamp01(_lubrication + amount);
+            _currentSlot?.LinkedBody?.SetLubrication(_lubrication);
+
+            if (_damageKind == PartDamageKind.DryBearing && _lubrication >= 0.995f)
+            {
+                ClearDamage();
+            }
+
+            return true;
+        }
+
         public void SetDamage(PartDamageKind kind, float missingToothAngle = 0.0f, float missingToothHalfArc = 0.55f)
         {
             _damageKind = kind;
             _missingToothAngle = missingToothAngle;
             _missingToothHalfArc = missingToothHalfArc;
+            if (kind == PartDamageKind.DryBearing)
+            {
+                _hasBearing = true;
+                _lubrication = 0.0f;
+            }
             WatchPartDamageVisuals.ApplyVisualDamage(this);
             _currentSlot?.RefreshPhysicsState();
+
+        }
+
+        public void ClearDamage()
+        {
+            if (_damageKind == PartDamageKind.None) return;
+
+            PartDamageKind previous = _damageKind;
+            _damageKind = PartDamageKind.None;
+            WatchPartDamageVisuals.ClearVisualDamage(this);
+            _currentSlot?.RefreshPhysicsState();
+
+            if (previous == PartDamageKind.SnappedSpring
+                && _spec.Kind == WatchPartKind.BalanceWheel
+                && _currentSlot != null
+                && _currentSlot.LinkedBody != null
+                && _currentSlot.LinkedBody.IsInstalled)
+            {
+                RotationalBody bal = _currentSlot.LinkedBody;
+                if (Mathf.Abs(bal.Angle) < 0.25f && Mathf.Abs(bal.AngularVelocity) < 0.25f)
+                {
+                    bal.Angle = -1.1f;
+                }
+            }
         }
 
         public void SetTrayPlacement(Vector3 trayPos, float trayScale = 1.0f)
@@ -88,11 +143,44 @@ namespace Horology
 
         public void TriggerBlockedShake() => _blockedShakeTimer = 0.25f;
 
+        public void BeginDrag(Vector3 initalWorldPos)
+        {
+            _isDragging = true;
+            _dragWorldTarget = initalWorldPos;
+            SetHeld(true);
+            SetCollidersEnabled(false);
+        }
+
+        public void UpdateDragWorldPosition(Vector3 worldPos)
+        {
+            _dragWorldTarget = worldPos;
+        }
+
+        public void EndDrag()
+        {
+            _isDragging = false;
+            SetHeld(false);
+            SetCollidersEnabled(true);
+        }
+
         public void RefreshRenderers()
         {
             _renderers.Clear();
             GetComponentsInChildren(true, _renderers);
         }
+
+        internal void SetCollidersEnabled(bool enabled)
+        {
+            if (_colliders == null || _colliders.Length == 0)
+            {
+                _colliders = GetComponentsInChildren<Collider>(true);
+            }
+
+            for (int i = 0; i < _colliders.Length; i++)
+            {
+                if (_colliders[i] != null) _colliders[i].enabled = enabled;
+            }
+        } 
 
         internal void AttachToSlot(WatchSlot slot, bool immediate)
         {
@@ -159,6 +247,13 @@ namespace Horology
 
         private void Update()
         {
+            if (_isDragging)
+            {
+                float dragLerp = 1.0f - Mathf.Exp(-24.0f * Time.deltaTime);
+                transform.position = Vector3.Lerp(transform.position, _dragWorldTarget, dragLerp);
+                return;
+            }
+
             float dt = Time.deltaTime;
             float target = _currentSlot == null ? 1.0f : 0.0f;
 

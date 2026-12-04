@@ -23,6 +23,9 @@ namespace Horology
             public WatchSlot Slot;
         }
 
+        private float _maxWatchScale = 1.0f;
+        private float _watchBehindToolbarOffset = 0.12f;
+
         private readonly WatchSimulation _sim = new WatchSimulation();
         private readonly List<BodySlotBinding> _syncedSlots = new List<BodySlotBinding>();
         private readonly List<WatchSlot> _slots = new List<WatchSlot>();
@@ -47,12 +50,24 @@ namespace Horology
         public float VisualScale { get => _visualScale; set => _visualScale = value; }
         public float DialAlpha { get => _dialAlpha; set => _dialAlpha = value; }
 
+        public float MaxWatchScale { get => _maxWatchScale; set => _maxWatchScale = value; }
+        public float WatchBehindToolbarOffset { get => _watchBehindToolbarOffset; set => _watchBehindToolbarOffset = value; }
+
         public RotationalBody BarrelBody { get; set; }
         public Mainspring Mainspring { get; set; }
         public Hairspring Hairspring { get; set; }
         public SwissLeverEscapement Escapement { get; set; }
         public IReadOnlyList<WatchSlot> Slots => _slots;
         public IReadOnlyList<WatchPart> Parts => _parts;
+        public WorkbenchTray LeftTray { get; set; }
+        public WorkbenchTray RightTray { get; set; }
+        public float CaseRadius { get; set; }
+
+        public void RepackTrays(Rect leftWatchLocalBounds, Rect rightWatchLocalBounds)
+        {
+            LeftTray?.PackIntoBounds(leftWatchLocalBounds, minScale: 0.12f);
+            RightTray?.PackIntoBounds(rightWatchLocalBounds, minScale: 0.12f);
+        }
 
         public void SetAudioProfile(WatchAudioProfileSO profile)
         {

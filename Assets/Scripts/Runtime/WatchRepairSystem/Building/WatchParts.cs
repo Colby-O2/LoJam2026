@@ -68,14 +68,15 @@ namespace Horology
         }
 
         public static GameObject CreatePrimitive(
-     Transform parent,
-     PrimitiveType primType,
-     Vector3 localPos,
-     Quaternion localRot,
-     Vector3 localScale,
-     Color color,
-     string name = "Part",
-     bool keepCollider = true)
+            Transform parent,
+            PrimitiveType primType,
+            Vector3 localPos,
+            Quaternion localRot,
+            Vector3 localScale,
+            Color color,
+            string name = "Part",
+            bool keepCollider = true
+        )
         {
             GameObject obj = GameObject.CreatePrimitive(primType);
             obj.name = name;

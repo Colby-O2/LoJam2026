@@ -56,19 +56,35 @@ namespace Horology
 
             WatchTooltipCatalogSO cat = ActiveCatalog;
             cat.ResolvePartText(part.PartName, part.Spec, out string displayName, out string desc);
-            bool showBrokenBadge = part.IsBroken && (
-                magnifierActive
-                || part.DamageKind == PartDamageKind.MissingTeeth
-                || part.DamageKind == PartDamageKind.BrokenMechanism
-            );
-            
+
             _visible = true;
             _screenAnchor = screenPos;
             _title = displayName;
-            _subtitle = FormatSpecLabel(part.Spec) + (showBrokenBadge ? cat.BrokenBadge : string.Empty);
+            _subtitle = FormatSpecLabel(part.Spec);
             _description = magnifierActive ? AppendMagnifierInspection(desc, part) : desc;
 
-            if (part.IsOnTray)
+            if (activeTool == WatchToolType.Oiler)
+            {
+                if (!part.HasBearing)
+                {
+                    _statusLine = "No lubrication point";
+                    _statusColor = new Color(0.70f, 0.74f, 0.80f, 1.0f);
+                    _hintLine = "Use on gears, escapement, or balance wheel";
+                }
+                else if (part.Lubrication >= 0.995f)
+                {
+                    _statusLine = "Lubrication: 100% (Freshly Oiled)";
+                    _statusColor = new Color(0.45f, 0.90f, 1.0f, 1.0f);
+                    _hintLine = "No more oil needed";
+                }
+                else
+                {
+                    _statusLine = $"Lubrication: {part.Lubrication * 100.0f:F0}%";
+                    _statusColor = new Color(0.55f, 0.95f, 0.62f, 1.0f);
+                    _hintLine = "Left-click: Apply oil drop";
+                }
+            }
+            else if (part.IsOnTray)
             {
                 if (part.IsHeld)
                 {
@@ -85,29 +101,7 @@ namespace Horology
             }
             else if (part.CurrentSlot != null)
             {
-                if (activeTool == WatchToolType.Oiler)
-                {
-                    RotationalBody body = part.CurrentSlot.LinkedBody;
-                    if (body == null)
-                    {
-                        _statusLine = "No lubrication point";
-                        _statusColor = new Color(0.70f, 0.74f, 0.80f, 1.0f);
-                        _hintLine = "Use on gears, escapement, or balance wheel";
-                    }
-                    else if (body.Lubrication >= 0.995f)
-                    {
-                        _statusLine = "Lubrication: 100% (Freshly Oiled)";
-                        _statusColor = new Color(0.45f, 0.90f, 1.0f, 1.0f);
-                        _hintLine = "No more oil needed";
-                    }
-                    else
-                    {
-                        _statusLine = $"Lubrication: {body.Lubrication * 100.0f:F0}%";
-                        _statusColor = new Color(0.55f, 0.95f, 0.62f, 1.0f);
-                        _hintLine = "Left-click: Apply oil drop";
-                    }
-                }
-                else if (part.CurrentSlot.CanRemove(activeTool, toolCatalog, out SlotActionFailure failure, out List<WatchSlot> blockers, out WatchToolType reqTool))
+                if (part.CurrentSlot.CanRemove(activeTool, toolCatalog, out SlotActionFailure failure, out List<WatchSlot> blockers, out WatchToolType reqTool))
                 {
                     _statusLine = cat.StatusInstalledReady;
                     _statusColor = new Color(0.55f, 0.95f, 0.62f, 1.0f);
@@ -179,11 +173,12 @@ namespace Horology
                 : "Good";
             string faultDetail = part.IsBroken ? $"\n{PartDamageUtil.GetSummaryHint(part.DamageKind)}" : string.Empty;
 
-            RotationalBody body = part.CurrentSlot?.LinkedBody;
-            if (body != null)
+            if (part.HasBearing)
             {
-                float oilPct = body.Lubrication * 100.0f;
-                return $"{baseDesc}\n[Loupe] {condition}  •  Oil: {oilPct:F0}%  •  {body.AverageRpm:F1} RPM{faultDetail}";
+                float oilPct = part.Lubrication * 100.0f;
+                RotationalBody body = part.CurrentSlot?.LinkedBody;
+                string rpmSuffix = body != null ? $"  •  {body.AverageRpm:F1} RPM" : string.Empty;
+                return $"{baseDesc}\n[Loupe] {condition}  •  Oil: {oilPct:F0}%{rpmSuffix}{faultDetail}";
             }
 
             return $"{baseDesc}\n[Loupe] {condition}{faultDetail}";
@@ -267,6 +262,33 @@ namespace Horology
             _statusLine = ready ? cat.ControlStatusReady : cat.ControlStatusUnavailable;
             _statusColor = ready ? new Color(0.55f, 0.95f, 0.62f, 1.0f) : new Color(1.0f, 0.45f, 0.45f, 1.0f);
             _hintLine = found ? entry.ControlHint : string.Empty;
+        }
+
+        public void ShowSupply(WatchRepairSupply supply, WatchToolType activeTool, WatchToolCatalogSO toolCatalog, Vector2 screenPos)
+        {
+            if (supply == null) { _visible = false; return; }
+
+            _visible = true;
+            _screenAnchor = screenPos;
+            _title = supply.DisplayName;
+            _subtitle = "Bench Supply";
+            _description = supply.Description;
+
+            if (activeTool == WatchToolType.Tweezers)
+            {
+                _statusLine = "Ready to Use";
+                _statusColor = new Color(0.55f, 0.95f, 0.62f, 1.0f);
+                _hintLine = "Hold Left-click & drag onto a damaged part (installed or on tray)";
+            }
+            else
+            {
+                WatchToolCatalogSO.ToolDefinition def = toolCatalog != null
+                    ? toolCatalog.GetToolDefinition(WatchToolType.Tweezers)
+                    : default;
+                _statusLine = $"Requires: {def.DisplayName} [{def.HotkeyLabel}]";
+                _statusColor = new Color(1.0f, 0.72f, 0.28f, 1.0f);
+                _hintLine = $"Pick up {def.DisplayName} from the rack or press [{def.HotkeyLabel}]";
+            }
         }
 
         private void OnDestroy()

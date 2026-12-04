@@ -18,6 +18,8 @@ MonoBehaviour:
   _panelCount: 3
   _pillarCount: 6
   _startWithPanelsInstalled: 1
+  _maxWatchScale: 1.25
+  _watchBehindToolbarOffset: 0.12
   _visualScale: 0.35
   _caseRadiusUnits: 6.8
   _layerSpacing: 0.052
@@ -31,7 +33,7 @@ MonoBehaviour:
   _initialAlarmHours: 0.25
   _alarmSnoozeMinutes: 15
   _alarmArmedByDefault: 1
-  _brokenPartCount: 1
+  _brokenPartCount: 4
   _caseColor: {r: 0.38, g: 0.4, b: 0.44, a: 1}
   _plateColor: {r: 0.17, g: 0.18, b: 0.21, a: 1}
   _bridgeColor: {r: 0.46, g: 0.48, b: 0.52, a: 1}
