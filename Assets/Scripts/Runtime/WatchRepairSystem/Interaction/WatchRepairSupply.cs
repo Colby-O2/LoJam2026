@@ -68,23 +68,35 @@ namespace Horology
             return visual;
         }
 
-        public static void EnsureWorkbenchSupplies(Transform workbenchRoot, WorkbenchSurface surface, Camera cam)
+        public static void EnsureWorkbenchSupplies(
+            Transform workbenchRoot,
+            Rect supplyZoneLocal,
+            float matSurfaceZ,
+            float scaleBoost = 1.45f
+        )
         {
-            if (workbenchRoot == null || surface == null) return;
+            if (workbenchRoot == null) return;
             if (workbenchRoot.Find("SupplyDish_SpareTeeth") != null) return;
 
-            Vector3 teethPos = surface.ViewportToLocal(workbenchRoot, cam, 0.09f, 0.12f, heightOffSurface: 0.02f);
-            Vector3 springsPos = surface.ViewportToLocal(workbenchRoot, cam, 0.18f, 0.12f, heightOffSurface: 0.02f);
+            const float baseDiameter = 0.56f;
+            float maxScaleByHeight = (supplyZoneLocal.height * 0.72f) / baseDiameter;
+            float maxScaleByWidth = (supplyZoneLocal.width * 0.42f) / baseDiameter;
+            float dishScale = Mathf.Clamp(Mathf.Min(maxScaleByHeight, maxScaleByWidth) * (scaleBoost / 1.45f), 1.15f, 1.80f);
+
+            float tinZ = matSurfaceZ - 0.025f * dishScale;
+            float centerY = supplyZoneLocal.center.y;
+            Vector3 teethPos = new Vector3(Mathf.Lerp(supplyZoneLocal.xMin, supplyZoneLocal.xMax, 0.28f), centerY, tinZ);
+            Vector3 springsPos = new Vector3(Mathf.Lerp(supplyZoneLocal.xMin, supplyZoneLocal.xMax, 0.72f), centerY, tinZ);
 
             CreateDish(
-                workbenchRoot, "SupplyDish_SpareTeeth", teethPos,
+                workbenchRoot, "SupplyDish_SpareTeeth", teethPos, dishScale,
                 RepairSupplyKind.SpareTeeth, "Spare Teeth Tin",
                 "Replacement brass gear teeth. Drag onto a chipped gear to rebuild missing teeth.",
                 PartDamageKind.MissingTeeth
             );
 
             CreateDish(
-                workbenchRoot, "SupplyDish_SpareSprings", springsPos,
+                workbenchRoot, "SupplyDish_SpareSprings", springsPos, dishScale,
                 RepairSupplyKind.SpareSprings, "Spare Springs Tin",
                 "Coiled mainsprings & hairsprings. Drag onto a barrel or balance wheel with a snapped spring.",
                 PartDamageKind.SnappedSpring
@@ -92,12 +104,13 @@ namespace Horology
         }
 
         private static WatchRepairSupply CreateDish(
-            Transform parent, string objName, Vector3 localPos,
+            Transform parent, string objName, Vector3 localPos, float dishScale,
             RepairSupplyKind kind, string displayName, string description, PartDamageKind repairsDamage)
         {
             GameObject root = new GameObject(objName);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = localPos;
+            root.transform.localScale = Vector3.one * dishScale;
 
             Color tinBase = new Color(0.24f, 0.26f, 0.30f, 1.0f);
             Color tinRim = new Color(0.46f, 0.49f, 0.54f, 1.0f);

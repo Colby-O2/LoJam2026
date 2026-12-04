@@ -12,11 +12,14 @@ namespace Horology
         [SerializeField] private bool _enableMagnifyingGlass = true;
         [SerializeField] private bool _enableOiler = true;
 
-        [Header("Rack Region (Normalized 0..1)")]
-        [SerializeField] private float _rackUMin = 0.24f;
-        [SerializeField] private float _rackUMax = 0.76f;
+        [Header("Rack Region")]
+        [SerializeField] private float _rackUMin = 0.10f;
+        [SerializeField] private float _rackUMax = 0.88f;
         [SerializeField] private float _rackVMin = 0.03f;
         [SerializeField] private float _rackVMax = 0.19f;
+        [SerializeField, Range(0.18f, 0.38f)] private float _supplyZoneFraction = 0.27f;
+
+        public Rect SupplyZoneLocalRect { get; private set; }
 
         private WatchController _ctrl;
         private WatchToolCatalogSO _catalog;
@@ -275,18 +278,33 @@ namespace Horology
                 keepCollider: false
             );
 
+            float supplyWidth = rack.width * _supplyZoneFraction;
+            SupplyZoneLocalRect = new Rect(rack.xMin, rack.yMin, supplyWidth, rack.height);
+            Rect toolRect = new Rect(rack.xMin + supplyWidth, rack.yMin, rack.width - supplyWidth, rack.height);
+
+            float dividerNormX = _supplyZoneFraction - 0.5f;
+            WatchParts.CreatePrimitive(
+                matObj.transform, PrimitiveType.Cube,
+                new Vector3(dividerNormX, -0.02f, -0.52f),
+                Quaternion.identity,
+                new Vector3(0.004f, 0.78f, 0.10f),
+                new Color(0.28f, 0.31f, 0.37f, 1.0f),
+                "ToolMatDivider",
+                keepCollider: false
+            );
+
             WatchToolType[] physicalTools =
             {
                 WatchToolType.Screwdriver,
                 WatchToolType.Tweezers,
                 WatchToolType.HandPuller,
-                WatchToolType.MagnifyingGlass,
-                WatchToolType.Oiler
+                WatchToolType.Oiler,
+                WatchToolType.MagnifyingGlass
             };
 
-            float slotSpacing = Mathf.Min(rack.width / (physicalTools.Length + 0.35f), 1.95f);
+            float slotSpacing = Mathf.Min(toolRect.width / (physicalTools.Length + 0.35f), 1.95f);
             float rackScale = Mathf.Clamp(slotSpacing / 1.75f, 0.58f, 0.92f);
-            float startX = rack.center.x - slotSpacing * (physicalTools.Length - 1) * 0.5f;
+            float startX = toolRect.center.x - slotSpacing * (physicalTools.Length - 1) * 0.5f;
 
             for (int i = 0; i < physicalTools.Length; i++)
             {
@@ -296,7 +314,7 @@ namespace Horology
                 GameObject toolObj = WatchToolBuilder.BuildTool(wbRoot, type, def.AccentColor, out WatchToolBuildRefs refs);
 
                 float centerOffset = type == WatchToolType.MagnifyingGlass ? 0.32f : 0.65f;
-                Vector3 restPos = new Vector3(startX + i * slotSpacing - centerOffset * rackScale, rack.center.y, matSurfaceZ - 0.10f);
+                Vector3 restPos = new Vector3(startX + i * slotSpacing - centerOffset * rackScale, toolRect.center.y, matSurfaceZ - 0.10f);
                 Quaternion restRot = Quaternion.Euler(0.0f, 0.0f, -90.0f);
 
                 WatchToolObject toolComp = toolObj.AddComponent<WatchToolObject>();

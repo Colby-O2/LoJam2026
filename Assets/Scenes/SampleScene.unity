@@ -516,11 +516,9 @@ MonoBehaviour:
   _alignmentCamera: {fileID: 330585545}
   _workAreaUMin: 0.2
   _workAreaUMax: 0.8
-  _workAreaVMin: -0.2
+  _workAreaVMin: 0
   _workAreaVMax: 1.2
   _watchFillFraction: 1
-  _maxWatchScale: 4
-  _watchBehindToolbarOffset: 0.12
   _tooltipCatalog: {fileID: 11400000, guid: 9f994d70161c2f5438f08458bed9ee26, type: 2}
   _toolCatalog: {fileID: 11400000, guid: 5a1a7ecf398c7534c931aff784eb686e, type: 2}
   _trayOuterMarginU: 0.025

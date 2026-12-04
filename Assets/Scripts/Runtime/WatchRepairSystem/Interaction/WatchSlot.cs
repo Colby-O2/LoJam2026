@@ -88,7 +88,7 @@ namespace Horology
             transform.localPosition = installedPos;
             transform.localRotation = installedRot;
 
-            BuildSocketMarker(Mathf.Clamp(markerRadius, 0.10f, 0.48f), markerLocalOffset);
+            BuildSocketMarker(Mathf.Clamp(markerRadius, 0.08f, 0.18f), markerLocalOffset);
             SetHighlightState(SlotHighlightState.Hidden);
         }
 
@@ -557,7 +557,7 @@ namespace Horology
             Collider oldCol = _markerObj.GetComponent<Collider>();
             if (oldCol != null) Destroy(oldCol);
             BoxCollider box = _markerObj.AddComponent<BoxCollider>();
-            box.size = new Vector3(1.25f, 3.0f, 1.25f);
+            box.size = new Vector3(1.0f, 1.5f, 1.0f);
 
             _markerRenderer = _markerObj.GetComponent<MeshRenderer>();
         }

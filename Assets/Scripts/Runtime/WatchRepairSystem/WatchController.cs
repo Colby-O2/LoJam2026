@@ -23,6 +23,9 @@ namespace Horology
             public WatchSlot Slot;
         }
 
+        private float _maxWatchScale = 1.0f;
+        private float _watchBehindToolbarOffset = 0.12f;
+
         private readonly WatchSimulation _sim = new WatchSimulation();
         private readonly List<BodySlotBinding> _syncedSlots = new List<BodySlotBinding>();
         private readonly List<WatchSlot> _slots = new List<WatchSlot>();
@@ -46,6 +49,9 @@ namespace Horology
         public float TargetHz { get => _targetHz; set => _targetHz = value; }
         public float VisualScale { get => _visualScale; set => _visualScale = value; }
         public float DialAlpha { get => _dialAlpha; set => _dialAlpha = value; }
+
+        public float MaxWatchScale { get => _maxWatchScale; set => _maxWatchScale = value; }
+        public float WatchBehindToolbarOffset { get => _watchBehindToolbarOffset; set => _watchBehindToolbarOffset = value; }
 
         public RotationalBody BarrelBody { get; set; }
         public Mainspring Mainspring { get; set; }

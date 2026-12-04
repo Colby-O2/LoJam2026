@@ -14,8 +14,6 @@ namespace Horology
         [SerializeField] private float _workAreaVMin = 0.23f;
         [SerializeField] private float _workAreaVMax = 0.96f;
         [SerializeField, Range(0.4f, 1.0f)] private float _watchFillFraction = 0.88f;
-        [SerializeField] private float _maxWatchScale = 1.0f;
-        [SerializeField] private float _watchBehindToolbarOffset = 0.12f;
 
         [Header("Catalogs")]
         [SerializeField] private WatchTooltipCatalogSO _tooltipCatalog;
@@ -70,7 +68,7 @@ namespace Horology
 
             _tooltip.Initialize(_tooltipCatalog);
             _tools.Initialize(_surface, _toolCatalog, cam);
-            WatchRepairSupply.EnsureWorkbenchSupplies(transform, _surface, cam);
+            WatchRepairSupply.EnsureWorkbenchSupplies(transform, _tools.SupplyZoneLocalRect, _tools.BenchSurfaceZ);
             _interactor.BindWatch(_activeWatch, _tools, _tooltip, _surface);
         }
 
@@ -191,14 +189,14 @@ namespace Horology
             float scaleX = (workRect.width * _watchFillFraction) / width;
             float scaleY = (workRect.height * _watchFillFraction) / height;
             float fitScale = Mathf.Min(scaleX, scaleY);
-            if (_maxWatchScale > 0.0f) fitScale = Mathf.Min(fitScale, _maxWatchScale);
+            if (watch.MaxWatchScale > 0.0f) fitScale = Mathf.Min(fitScale, watch.MaxWatchScale);
 
             watchTf.localScale = Vector3.one * fitScale;
 
             Vector3 scaledCenter = localBounds.center * fitScale;
             float posX = workRect.center.x - scaledCenter.x;
             float posY = workRect.center.y - scaledCenter.y;
-            float posZ = surfaceZ + _watchBehindToolbarOffset - (localBounds.min.z * fitScale);
+            float posZ = surfaceZ + watch.WatchBehindToolbarOffset - (localBounds.min.z * fitScale);
 
             watchTf.localPosition = new Vector3(posX, posY, posZ);
         }

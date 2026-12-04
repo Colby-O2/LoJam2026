@@ -41,7 +41,6 @@ namespace Horology
                 return watchRoot;
             }
 
-            // Clock owns its own tray parts under watchRoot so unmounting/swapping stays clean
             WatchBuildContext ctx = CreateContext(cfg, rng, ctrl, watchRoot.transform, watchRoot.transform, plan);
 
             WatchDebrisSystem debris = watchRoot.AddComponent<WatchDebrisSystem>();
@@ -127,6 +126,9 @@ namespace Horology
             ctrl.Sim.DialZ = zDial;
             ctrl.Sim.EnforceDialZBound = false;
             ctrl.Sim.CaseInnerRadius = innerLimit;
+
+            ctrl.MaxWatchScale = cfg.MaxWatchScale;
+            ctrl.WatchBehindToolbarOffset = cfg.WatchBehindToolbarOffset;
 
             GameObject staticPartsObj = new GameObject("StaticParts");
             staticPartsObj.transform.SetParent(rootTf, false);

@@ -12,12 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8708d1035f5720141b746ee16d2588f4, type: 3}
   m_Name: WatchConfig
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchConfigSO
-  _type: 0
+  _type: 1
   _seed: 1510
   _intermediateWheels: 2
   _panelCount: 3
   _pillarCount: 6
   _startWithPanelsInstalled: 1
+  _maxWatchScale: 1.25
+  _watchBehindToolbarOffset: 0.12
   _visualScale: 0.35
   _caseRadiusUnits: 6.8
   _layerSpacing: 0.052

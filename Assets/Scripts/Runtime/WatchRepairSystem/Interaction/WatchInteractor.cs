@@ -112,8 +112,8 @@ namespace Horology
                 if (kb.digit2Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Screwdriver); RefreshSlotOutlines(_hoveredSlot); }
                 if (kb.digit3Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Tweezers); RefreshSlotOutlines(_hoveredSlot); }
                 if (kb.digit4Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.HandPuller); RefreshSlotOutlines(_hoveredSlot); }
-                if (kb.digit5Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.MagnifyingGlass); RefreshSlotOutlines(_hoveredSlot); }
-                if (kb.digit6Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Oiler); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit5Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Oiler); RefreshSlotOutlines(_hoveredSlot); }
+                if (kb.digit6Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.MagnifyingGlass); RefreshSlotOutlines(_hoveredSlot); }
             }
 
             if (kb.escapeKey.wasPressedThisFrame)
@@ -356,7 +356,7 @@ namespace Horology
             }
             if (_tools?.HeldMagnifier != null)
             {
-                _tools.HeldMagnifier.UpdateHeldTarget(ClampAwayFromCamera(toolLocal + new Vector3(0.0f, 0.0f, -0.34f), cam, 0.65f));
+                UpdateHeldMagnifier(toolLocal, cam);
             }
 
             WatchPart nextTarget = null;
@@ -480,7 +480,7 @@ namespace Horology
             }
             if (_tools?.HeldMagnifier != null)
             {
-                _tools.HeldMagnifier.UpdateHeldTarget(ClampAwayFromCamera(toolLocal + new Vector3(0.0f, 0.0f, -0.34f), cam, 0.65f));
+                UpdateHeldMagnifier(toolLocal, cam);
             }
 
             if (_tooltip != null)
@@ -715,8 +715,7 @@ namespace Horology
 
             if (_tools.HeldMagnifier != null)
             {
-                Vector3 magPos = ClampAwayFromCamera(localPos + new Vector3(0.0f, 0.0f, -0.34f), cam, 0.65f);
-                _tools.HeldMagnifier.UpdateHeldTarget(magPos);
+                UpdateHeldMagnifier(localPos, cam);
             }
         }
 
@@ -761,7 +760,7 @@ namespace Horology
                 Vector3 debrisWorld = watchTf.TransformPoint(new Vector3(_grabbedDebris.X, _grabbedDebris.Y, _grabbedDebris.Z - 0.02f));
                 Vector3 debrisLocal = transform.InverseTransformPoint(debrisWorld);
                 _tools?.HeldTool?.UpdateHeldTarget(debrisLocal);
-                _tools?.HeldMagnifier?.UpdateHeldTarget(debrisLocal + new Vector3(0.0f, 0.0f, -0.34f));
+                UpdateHeldMagnifier(debrisLocal, Camera.main);
 
                 if (new Vector2(_grabbedDebris.X, _grabbedDebris.Y).magnitude > _ctrl.Sim.CaseInnerRadius + 0.35f)
                 {
@@ -953,6 +952,27 @@ namespace Horology
             {
                 ApplyRendererTint(renderers[i], tint);
             }
+        }
+
+        private float GetMagnifierSafeZ()
+        {
+            float safeZ = _tools != null ? _tools.BenchSurfaceZ - 0.34f : -0.40f;
+            if (_ctrl != null)
+            {
+                Vector3 watchFrontWorld = _ctrl.transform.TransformPoint(new Vector3(0.0f, 0.0f, _ctrl.Sim.DialZ - 0.15f));
+                float watchFrontLocalZ = transform.InverseTransformPoint(watchFrontWorld).z - 0.34f;
+                safeZ = Mathf.Min(safeZ, watchFrontLocalZ);
+            }
+            return safeZ;
+        }
+
+        private void UpdateHeldMagnifier(Vector3 localPos, Camera cam)
+        {
+            if (_tools?.HeldMagnifier == null) return;
+
+            float magZ = Mathf.Min(localPos.z - 0.34f, GetMagnifierSafeZ());
+            Vector3 magPos = ClampAwayFromCamera(new Vector3(localPos.x, localPos.y, magZ), cam, 0.65f);
+            _tools.HeldMagnifier.UpdateHeldTarget(magPos);
         }
 
         private void ApplyRendererTint(MeshRenderer r, Color tint)

@@ -13,7 +13,7 @@ namespace Horology
         [SerializeField, Range(0.0f, 1.0f)] private float _windingVolume = 0.7f;
         [SerializeField, Range(0.0f, 1.0f)] private float _spatialBlend = 0.0f;
 
-        [Header("Procedural Tick-Tock Synthesis")]
+        [Header("Tick-Tock Synthesis")]
         [SerializeField] private float _tickBaseFreq = 3400.0f;
         [SerializeField] private float _tockBaseFreq = 2950.0f;
         [SerializeField] private float _tickDecayRate = 110.0f;
@@ -25,7 +25,7 @@ namespace Horology
         [SerializeField] private float _whirMinPitch = 0.65f;
         [SerializeField] private float _whirMaxPitch = 2.35f;
 
-        [Header("Optional Pre-Recorded SFX Overrides (Leave Empty for Procedural)")]
+        [Header("Pre-Recorded SFX Overrides)")]
         [SerializeField] private AudioClip[] _tickClips;
         [SerializeField] private AudioClip[] _tockClips;
         [SerializeField] private AudioClip[] _screwTurnClips;
