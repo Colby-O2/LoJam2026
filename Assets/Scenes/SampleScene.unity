@@ -773,9 +773,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchBootstrapper
   _watchConfig: {fileID: 11400000, guid: 3e3786927c147ea4792f36a733334d6e, type: 2}
   _audioProfile: {fileID: 11400000, guid: f5c8d4ae914b3d441b0e2e380bb7b8f1, type: 2}
+  _complaintCatalog: {fileID: 11400000, guid: c74df18f766489a40969bb73e981cd0c, type: 2}
   _workbench: {fileID: 1383300026}
   _fallbackType: 2
   _fallbackSeed: 46
+  _enableDiagnosticsTest: 1
+  _testStartingDebrisCount: 1
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
