@@ -8,14 +8,11 @@ namespace Horology
 
         private void Awake()
         {
-            if (_watchController != null)
-            {
-                _watchController = WatchBuilder.BuildWatch(
-                    HorologyGameManager.Preferences.SpookWatchConfig,
-                    transform,
-                    HorologyGameManager.Preferences.WatchAudioProfile
-                ).GetComponent<WatchController>();
-            }
+            _watchController = WatchBuilder.BuildWatch(
+                HorologyGameManager.Preferences.SpookWatchConfig,
+                transform,
+                HorologyGameManager.Preferences.WatchAudioProfile
+            ).GetComponent<WatchController>();
         }
         
         public override string Hint()

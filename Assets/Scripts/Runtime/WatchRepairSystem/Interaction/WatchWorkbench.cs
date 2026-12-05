@@ -11,8 +11,6 @@ namespace Horology
         [Header("Watch Working Area")]
         [SerializeField] private float _workAreaUMin = 0.20f;
         [SerializeField] private float _workAreaUMax = 0.80f;
-        [SerializeField] private float _workAreaVMin = 0.23f;
-        [SerializeField] private float _workAreaVMax = 0.96f;
         [SerializeField, Range(0.4f, 1.0f)] private float _watchFillFraction = 0.88f;
 
         [Header("Catalogs")]
@@ -189,7 +187,7 @@ namespace Horology
             Rect workRect = _surface.GetRegionLocalRect(
                 transform, ResolvedCamera,
                 _workAreaUMin, _workAreaUMax,
-                _workAreaVMin, _workAreaVMax,
+                watch.WorkAreaVMin, watch.WorkAreaVMax,
                 out float surfaceZ
             );
 

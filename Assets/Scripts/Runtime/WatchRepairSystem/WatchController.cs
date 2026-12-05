@@ -25,6 +25,8 @@ namespace Horology
             public WatchSlot Slot;
         }
 
+        private float _workAreaVMin = 0.23f;
+        private float _workAreaVMax = 0.96f;
         private float _maxWatchScale = 1.0f;
         private float _watchBehindToolbarOffset = 0.12f;
 
@@ -52,6 +54,8 @@ namespace Horology
         public float VisualScale { get => _visualScale; set => _visualScale = value; }
         public float DialAlpha { get => _dialAlpha; set => _dialAlpha = value; }
 
+        public float WorkAreaVMin { get => _workAreaVMin; set => _workAreaVMin = value; }
+        public float WorkAreaVMax { get => _workAreaVMax; set => _workAreaVMax = value; }
         public float MaxWatchScale { get => _maxWatchScale; set => _maxWatchScale = value; }
         public float WatchBehindToolbarOffset { get => _watchBehindToolbarOffset; set => _watchBehindToolbarOffset = value; }
 

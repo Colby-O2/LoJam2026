@@ -128,6 +128,8 @@ namespace Horology
             ctrl.Sim.EnforceDialZBound = false;
             ctrl.Sim.CaseInnerRadius = innerLimit;
 
+            ctrl.WorkAreaVMin = cfg.WorkAreaVMin;
+            ctrl.WorkAreaVMax = cfg.WorkAreaVMax;
             ctrl.MaxWatchScale = cfg.MaxWatchScale;
             ctrl.WatchBehindToolbarOffset = cfg.WatchBehindToolbarOffset;
 

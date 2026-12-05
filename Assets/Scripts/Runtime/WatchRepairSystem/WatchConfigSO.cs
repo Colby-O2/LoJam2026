@@ -24,6 +24,8 @@ namespace Horology
         [SerializeField] private bool _startWithPanelsInstalled = true;
 
         [Header("Workbench Setup")]
+        [SerializeField] private float _workAreaVMin = 0.2f;
+        [SerializeField] private float _workAreaVMax = 0.8f;
         [SerializeField] private float _maxWatchScale = 1.0f;
         [SerializeField] private float _watchBehindToolbarOffset = 0.12f;
 
@@ -63,6 +65,8 @@ namespace Horology
 
         public float TimeScale { get => _timeScale; set => _timeScale = value; }
         public float MaxWatchScale { get => _maxWatchScale; set => _maxWatchScale = value; }
+        public float WorkAreaVMin { get => _workAreaVMin; set => _workAreaVMin = value; }
+        public float WorkAreaVMax { get => _workAreaVMax; set => _workAreaVMax = value; }
         public float WatchBehindToolbarOffset { get => _watchBehindToolbarOffset; set => _watchBehindToolbarOffset = value; }
 
         public float VisualScale { get => _visualScale; set => _visualScale = value; }
@@ -108,6 +112,8 @@ namespace Horology
                     _layerSpacing = 0.052f;
                     _backplateThickness = 0.020f;
                     _targetHz = 2.5f;
+                    _workAreaVMax = 1.2f;
+                    _workAreaVMin = -0.2f;
                     _caseColor = new Color(0.38f, 0.40f, 0.44f, 1.0f);
                     _plateColor = new Color(0.17f, 0.18f, 0.21f, 1.0f);
                     _bridgeColor = new Color(0.46f, 0.48f, 0.52f, 1.0f);
