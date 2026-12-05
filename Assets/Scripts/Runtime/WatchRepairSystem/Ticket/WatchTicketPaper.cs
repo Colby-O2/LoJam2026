@@ -9,10 +9,10 @@ namespace Horology
     {
         [Header("Placement")]
         [SerializeField, Range(0.0f, 1.0f)] private float _centerU = 0.5f;
-        [SerializeField, Range(0.15f, 0.65f)] private float _paperWidthU = 0.34f;
-        [SerializeField, Range(0.15f, 0.70f)] private float _paperHeightV = 0.46f;
-        [SerializeField, Range(0.01f, 0.25f)] private float _peekTopV = 0.045f;
-        [SerializeField, Range(-0.10f, 0.20f)] private float _raisedBottomV = 0.0f;
+        [SerializeField, Range(0.15f, 1.0f)] private float _paperWidthU = 0.34f;
+        [SerializeField, Range(0.15f, 1.0f)] private float _paperHeightV = 0.46f;
+        [SerializeField, Range(0.01f, 1.0f)] private float _peekTopV = 0.045f;
+        [SerializeField, Range(-0.50f, 0.50f)] private float _raisedBottomV = 0.0f;
 
         [Header("Surface")]
         [SerializeField] private float _idleHeightOffSurface = 0.02f;

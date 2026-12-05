@@ -26,7 +26,7 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _DITHERINGMETHOD_TEXTURERELATIVE
-  - _LIGHTINGMETHOD_UNLIT
+  - _LIGHTINGMETHOD_LIT
   - _SHADINGMETHOD_DEFAULT
   - _TEXTURESAMPLEMODE_POINT
   - _VERTEXJITTERMODE_DISABLED
@@ -129,14 +129,14 @@ Material:
     - _DstBlendAlpha: 0
     - _EnableAffineTextureMapping: 0
     - _EnableDithering: 0
-    - _EnableShadows: 1
+    - _EnableShadows: 0
     - _EnableTextureDownsampling: 0
     - _EnvironmentReflections: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _HueShift: 0
-    - _LIGHTINGMETHOD: 0
+    - _LIGHTINGMETHOD: 1
     - _LightnessMultiplier: 1
     - _Metallic: 0
     - _Metalness: 0
@@ -163,7 +163,7 @@ Material:
     - _TextureResolutionScale: 1
     - _UseColorQuantization: 0
     - _UsePalette: 0
-    - _UseSpecular: 1
+    - _UseSpecular: 0
     - _UseVertexColor: 0
     - _VERTEXJITTERMODE: 0
     - _VertexPrecision: 64
@@ -180,6 +180,6 @@ Material:
     - _ShadowTint: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecularColor: {r: 1, g: 1, b: 1, a: 0}
-    - _Tiling: {r: 40, g: 100, b: 0, a: 0}
+    - _Tiling: {r: 1, g: 1, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
