@@ -8,7 +8,7 @@ namespace Horology
     {
         [SerializeField] private bool _enableInput = false;
         [SerializeField] private float _maxInteractDistance = 50.0f;
-        [SerializeField] private float _dragSnapRadius = 0.38f;
+        [SerializeField] private float _dragSnapRadius = 1f;
         [SerializeField] private Color _hoverAvailableTint = new Color(0.45f, 1.0f, 0.55f, 1.0f);
         [SerializeField] private Color _hoverBlockedTint = new Color(1.0f, 0.35f, 0.35f, 1.0f);
         [SerializeField] private Color _hoverWrongToolTint = new Color(1.0f, 0.72f, 0.25f, 1.0f);

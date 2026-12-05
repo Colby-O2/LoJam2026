@@ -59,16 +59,16 @@ MonoBehaviour:
     Description: Reduces speed from the second wheel to the minute wheel.
   - NameContains: MinuteWheel
     DisplayNameOverride: 
-    Description: Drives the minute hand and couples to the setting train.
+    Description: Drives the minute hand and couples to the setting gear train.
   - NameContains: HourReduction
     DisplayNameOverride: 
-    Description: Steps down minute rotation by 12:1 for the hour wheel.
+    Description: Reduces speed from the minute wheel to the hour wheel.
   - NameContains: HourWheel
     DisplayNameOverride: 
     Description: Drives the hour hand.
   - NameContains: CrownWheel
     DisplayNameOverride: 
-    Description: Transfers winding rotation from the stem into the keyless works.
+    Description: Transfers winding rotation from the stem into the keyless works. Also used for setting the watch's time.
   - NameContains: RatchetWheel
     DisplayNameOverride: 
     Description: Winds the mainspring and locks against the click.
@@ -106,7 +106,7 @@ MonoBehaviour:
   - Kind: 3
     Description: Indicates the target hour for the alarm.
   - Kind: 4
-    Description: Watch face protecting the movement underneath.
+    Description: Watch face protecting the components underneath.
   - Kind: 5
     Description: Structural bridge plate shielding the gears beneath.
   - Kind: 7

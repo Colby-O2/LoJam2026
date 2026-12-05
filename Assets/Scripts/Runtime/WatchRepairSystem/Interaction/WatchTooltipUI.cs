@@ -138,19 +138,16 @@ namespace Horology
             {
                 if (!part.HasBearing)
                 {
-                    statusLine = "No lubrication point";
                     tone = StatusTone.Neutral;
                     hintLine = "Use on gears, escapement, or balance wheel";
                 }
                 else if (part.Lubrication >= 0.995f)
                 {
-                    statusLine = "Lubrication: 100% (Freshly Oiled)";
-                    tone = StatusTone.Info;
+                    tone = StatusTone.Neutral;
                     hintLine = "No more oil needed";
                 }
                 else
                 {
-                    statusLine = $"Lubrication: {part.Lubrication * 100.0f:F0}%";
                     tone = StatusTone.Ready;
                     hintLine = "Left click: Apply oil drop";
                 }
@@ -745,7 +742,7 @@ namespace Horology
         {
             string condition = part.IsBroken
                 ? $"<color=red>Faulty</color>"
-                : "<color=green>Good</color>";
+                : "<color=green>Functional</color>";
 
             string stats;
             if (part.HasBearing)

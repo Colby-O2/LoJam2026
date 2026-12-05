@@ -32,7 +32,7 @@ namespace Horology
             public string ControlHint;
         }
 
-        [Header("Status & Hint Templates")]
+        [Header("Status")]
         [SerializeField] private string _brokenBadge = " BROKEN";
         [SerializeField] private string _statusSelected = "Dragging to watch";
         [SerializeField] private string _hintSelected = "Drop on a green slot\nRight click or Esc: Cancel";
@@ -67,7 +67,7 @@ namespace Horology
         [SerializeField, TextArea(2, 3)] private string _fallbackPartDescription = "Mechanical watch component.";
         [SerializeField, TextArea(2, 3)] private string _fallbackControlDescription = "External watch control.";
 
-        [Header("Named Part Overrides (Checked First)")]
+        [Header("Named Part Overrides")]
         [SerializeField] private List<NamedPartEntry> _namedParts = new List<NamedPartEntry>();
 
         [Header("Part Kind Fallbacks")]
@@ -249,10 +249,10 @@ namespace Horology
                 new NamedPartEntry { NameContains = "EscapeWheel", Description = "Pulses energy to the pallet fork and second hand." },
                 new NamedPartEntry { NameContains = "SecondWheel", Description = "Drives the second hand and minute reduction train." },
                 new NamedPartEntry { NameContains = "MinuteReduction", Description = "Reduces speed from the second wheel to the minute wheel." },
-                new NamedPartEntry { NameContains = "MinuteWheel", Description = "Drives the minute hand and couples to the setting train." },
-                new NamedPartEntry { NameContains = "HourReduction", Description = "Steps down minute rotation by 12:1 for the hour wheel." },
+                new NamedPartEntry { NameContains = "MinuteWheel", Description = "Drives the minute hand and couples to the setting gear train." },
+                new NamedPartEntry { NameContains = "HourReduction", Description = "Reduces speed from the minute wheel to the hour wheel." },
                 new NamedPartEntry { NameContains = "HourWheel", Description = "Drives the hour hand." },
-                new NamedPartEntry { NameContains = "CrownWheel", Description = "Transfers winding rotation from the stem into the keyless works." },
+                new NamedPartEntry { NameContains = "CrownWheel", Description = "Transfers winding rotation from the stem into the keyless works. Also used for setting the watch's time." },
                 new NamedPartEntry { NameContains = "RatchetWheel", Description = "Winds the mainspring and locks against the click." },
                 new NamedPartEntry { NameContains = "ColumnWheel", Description = "Indexes the chronograph start and stop state." },
                 new NamedPartEntry { NameContains = "BrakeLever", Description = "Stops the balance wheel when the stopwatch is paused." },
@@ -270,7 +270,7 @@ namespace Horology
                 new PartKindEntry { Kind = WatchPartKind.HandCap, Description = "Threaded center cap securing the hands." },
                 new PartKindEntry { Kind = WatchPartKind.Hand, Description = "Time telling hand mounted on the center arbor." },
                 new PartKindEntry { Kind = WatchPartKind.AlarmHand, Description = "Indicates the target hour for the alarm." },
-                new PartKindEntry { Kind = WatchPartKind.Dial, Description = "Watch face protecting the movement underneath." },
+                new PartKindEntry { Kind = WatchPartKind.Dial, Description = "Watch face protecting the internal components." },
                 new PartKindEntry { Kind = WatchPartKind.SectorPlate, Description = "Structural bridge plate shielding the gears beneath." },
                 new PartKindEntry { Kind = WatchPartKind.PalletFork, Description = "Oscillating lever that locks and unlocks the escape wheel." },
                 new PartKindEntry { Kind = WatchPartKind.BalanceWheel, Description = "Regulates beat rate with the hairspring." },
