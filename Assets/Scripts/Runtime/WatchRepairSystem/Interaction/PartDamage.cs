@@ -29,11 +29,11 @@ namespace Horology
         {
             return kind switch
             {
-                PartDamageKind.MissingTeeth => "Gear teeth sheared off — drag Spare Teeth with Tweezers [3] to repair",
-                PartDamageKind.BentPivot => "Arbor bent off-axis — Right-click with Tweezers [3] to straighten",
-                PartDamageKind.DryBearing => "Pivot starved of oil — high friction (apply Oiler [4] to fix)",
-                PartDamageKind.SnappedSpring => "Spring fractured — drag Spare Springs with Tweezers [3] to repair",
-                PartDamageKind.LooseMechanism => "Retaining screw backed out — Right-click with Screwdriver [2] to tighten",
+                PartDamageKind.MissingTeeth => "Gear teeth sheared off\nDrag Spare Teeth with Tweezers [3] to repair",
+                PartDamageKind.BentPivot => "Arbor bent off-axis\n<b>Right-click</b> with Tweezers [3] to straighten",
+                PartDamageKind.DryBearing => "Pivot has high friction\nApply Oiler [4] to fix",
+                PartDamageKind.SnappedSpring => "Spring fractured\nDrag Spare Springs with Tweezers [3] to repair",
+                PartDamageKind.LooseMechanism => "Retaining screw backed out\nRight-click with Screwdriver [2] to tighten",
                 _ => string.Empty
             };
         }

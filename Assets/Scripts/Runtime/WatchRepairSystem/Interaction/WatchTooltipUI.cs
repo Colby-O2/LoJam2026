@@ -744,8 +744,8 @@ namespace Horology
         private static string BuildLoupeLine(WatchPart part)
         {
             string condition = part.IsBroken
-                ? $"FAULT: {PartDamageUtil.GetDisplayLabel(part.DamageKind)}"
-                : "Good";
+                ? $"<color=red>Faulty</color>"
+                : "<color=green>Good</color>";
 
             string stats;
             if (part.HasBearing)
