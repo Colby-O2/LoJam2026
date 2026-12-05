@@ -99,13 +99,6 @@ namespace Horology
             Keyboard kb = Keyboard.current;
             if (kb == null) return;
 
-            if (_debris != null)
-            {
-                if (kb.spaceKey.wasPressedThisFrame) _debris.SpawnDebris();
-                if (kb.rKey.wasPressedThisFrame) _debris.RemoveLastDebris();
-                if (kb.tKey.wasPressedThisFrame) _debris.ClearAllDebris();
-            }
-
             if (_tools != null && _draggedPart == null && _draggedSupply == null)
             {
                 if (kb.digit1Key.wasPressedThisFrame) { _tools.EquipTool(WatchToolType.Hand); RefreshSlotOutlines(_hoveredSlot); }

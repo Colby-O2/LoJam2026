@@ -243,17 +243,20 @@ namespace Horology
             AddJewelBearing(staticPartsTf, new Vector3(x, y, zTop), layerSpacing);
         }
 
-        public static GameObject AddScrew(Transform parent, Vector3 localPos, float layerSpacing, string name = "Screw")
+        public static GameObject AddScrew(Transform parent, Vector3 localPos, float layerSpacing, string name = "Screw", float scale = 1.6f)
         {
             GameObject screw = new GameObject(name);
             screw.transform.SetParent(parent, false);
             screw.transform.localPosition = localPos;
 
+            float headDiameter = 0.13f * scale;
+            float headHalfHeight = layerSpacing * 0.06f * Mathf.Lerp(1.0f, scale, 0.5f);
+
             GameObject head = CreatePrimitive(
                 screw.transform, PrimitiveType.Cylinder,
                 Vector3.zero,
                 Quaternion.Euler(90.0f, 0.0f, 0.0f),
-                new Vector3(0.13f, layerSpacing * 0.06f, 0.13f),
+                new Vector3(headDiameter, headHalfHeight, headDiameter),
                 new Color(0.18f, 0.32f, 0.62f, 1.0f), "ScrewHead",
                 keepCollider: false
             );
@@ -263,9 +266,9 @@ namespace Horology
 
             CreatePrimitive(
                 screw.transform, PrimitiveType.Cube,
-                new Vector3(0.0f, 0.0f, -layerSpacing * 0.07f),
+                new Vector3(0.0f, 0.0f, -(headHalfHeight + layerSpacing * 0.01f)),
                 Quaternion.identity,
-                new Vector3(0.11f, 0.020f, layerSpacing * 0.04f),
+                new Vector3(headDiameter * 0.85f, 0.020f * scale, layerSpacing * 0.04f),
                 new Color(0.08f, 0.09f, 0.12f, 1.0f), "ScrewSlot",
                 keepCollider: false
             );
@@ -343,24 +346,29 @@ namespace Horology
             float length,
             float width,
             float zPos,
-            Color color)
+            Color color
+        )
         {
             GameObject hand = new GameObject(name);
             hand.transform.SetParent(root, false);
             hand.transform.localPosition = new Vector3(0.0f, 0.0f, zPos);
 
+            float bladeWidth = Mathf.Max(width * 1.75f, 0.075f);
+            const float bladeThickness = 0.018f;
+
             GameObject blade = CreatePrimitive(
                 hand.transform, PrimitiveType.Cube,
                 new Vector3(0.0f, length * 0.42f, 0.0f),
                 Quaternion.identity,
-                new Vector3(width, length, 0.012f),
+                new Vector3(bladeWidth, length, bladeThickness),
                 color, "HandBlade"
             );
 
             BoxCollider box = blade.GetComponent<BoxCollider>();
-            if (box != null && width < 0.09f)
+            const float minHitWidth = 0.12f;
+            if (box != null && bladeWidth < minHitWidth)
             {
-                box.size = new Vector3(0.09f / width, 1.0f, 2.0f);
+                box.size = new Vector3(minHitWidth / bladeWidth, 1.0f, 2.0f);
             }
 
             return hand.transform;

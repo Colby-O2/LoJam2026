@@ -112,8 +112,9 @@ namespace Horology
                     _layerSpacing = 0.052f;
                     _backplateThickness = 0.020f;
                     _targetHz = 2.5f;
-                    _workAreaVMax = 1.2f;
-                    _workAreaVMin = -0.2f;
+                    _workAreaVMax = 1.4f;
+                    _workAreaVMin = -0.3f;
+                    _maxWatchScale = 4.0f;
                     _caseColor = new Color(0.38f, 0.40f, 0.44f, 1.0f);
                     _plateColor = new Color(0.17f, 0.18f, 0.21f, 1.0f);
                     _bridgeColor = new Color(0.46f, 0.48f, 0.52f, 1.0f);
@@ -129,6 +130,9 @@ namespace Horology
                     _layerSpacing = 0.058f;
                     _backplateThickness = 0.026f;
                     _targetHz = 2.5f;
+                    _workAreaVMax = 1.0f;
+                    _workAreaVMin = 0.2f;
+                    _maxWatchScale = 4.0f;
                     _caseColor = new Color(0.76f, 0.60f, 0.26f, 1.0f);
                     _plateColor = new Color(0.26f, 0.22f, 0.15f, 1.0f);
                     _bridgeColor = new Color(0.68f, 0.55f, 0.28f, 1.0f);
@@ -143,6 +147,10 @@ namespace Horology
                     _layerSpacing = 0.068f;
                     _backplateThickness = 0.032f;
                     _targetHz = 2.0f;
+                    _workAreaVMax = 1.0f;
+                    _workAreaVMin = 0.2f;
+                    _maxWatchScale = 4.0f;
+                    _watchBehindToolbarOffset = -0.3f;
                     _caseColor = new Color(0.24f, 0.42f, 0.44f, 1.0f);
                     _plateColor = new Color(0.18f, 0.20f, 0.22f, 1.0f);
                     _bridgeColor = new Color(0.62f, 0.50f, 0.30f, 1.0f);
@@ -157,6 +165,9 @@ namespace Horology
                     _layerSpacing = 0.054f;
                     _backplateThickness = 0.022f;
                     _targetHz = 4.0f;
+                    _workAreaVMax = 1.0f;
+                    _workAreaVMin = 0.2f;
+                    _maxWatchScale = 4.0f;
                     _caseColor = new Color(0.22f, 0.23f, 0.26f, 1.0f);
                     _plateColor = new Color(0.13f, 0.14f, 0.16f, 1.0f);
                     _bridgeColor = new Color(0.36f, 0.38f, 0.42f, 1.0f);

@@ -1246,7 +1246,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 119
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0
@@ -1270,7 +1270,8 @@ Transform:
   m_LocalPosition: {x: 13.925943, y: 9.431, z: 18.085995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 987095742}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &330585547
@@ -1289,7 +1290,8 @@ MonoBehaviour:
   m_RequiresDepthTextureOption: 2
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
-  m_Cameras: []
+  m_Cameras:
+  - {fileID: 987095746}
   m_RendererIndex: -1
   m_VolumeLayerMask:
     serializedVersion: 2
@@ -2698,6 +2700,143 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2730598566503889832, guid: 9c66ed4983f24e077a491e720f8d3fcd, type: 3}
   m_PrefabInstance: {fileID: 897430725}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &987095741
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 987095742}
+  - component: {fileID: 987095746}
+  - component: {fileID: 987095745}
+  - component: {fileID: 987095744}
+  m_Layer: 0
+  m_Name: TextCamera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &987095742
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987095741}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 330585546}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &987095744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987095741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 1
+  m_Cameras: []
+  m_RendererIndex: 3
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!81 &987095745
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987095741}
+  m_Enabled: 1
+--- !u!20 &987095746
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987095741}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 4
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.01
+  far clip plane: 20
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 128
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
 --- !u!1001 &1046803728
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3630,6 +3769,7 @@ GameObject:
   - component: {fileID: 1383300027}
   - component: {fileID: 1383300026}
   - component: {fileID: 1383300028}
+  - component: {fileID: 1383300029}
   m_Layer: 0
   m_Name: Workstation
   m_TagString: Untagged
@@ -3655,7 +3795,7 @@ MonoBehaviour:
   _alignmentCamera: {fileID: 0}
   _workAreaUMin: 0.2
   _workAreaUMax: 0.8
-  _watchFillFraction: 0.88
+  _watchFillFraction: 1
   _tooltipCatalog: {fileID: 11400000, guid: 9f994d70161c2f5438f08458bed9ee26, type: 2}
   _toolCatalog: {fileID: 11400000, guid: 5a1a7ecf398c7534c931aff784eb686e, type: 2}
   _trayOuterMarginU: 0.025
@@ -3690,13 +3830,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchTicketPaper
   _centerU: 0.5
-  _paperWidthU: 0.336
-  _paperHeightV: 0.634
+  _paperWidthU: 0.438
+  _paperHeightV: 0.616
   _peekTopV: 0.01
-  _raisedBottomV: 0
+  _raisedBottomV: 0.044
   _idleHeightOffSurface: 0.02
-  _raisedHeightOffSurface: 0.02
-  _paperThickness: 0.012
+  _raisedHeightOffSurface: 0.15
+  _paperThickness: 0.001
   _borderFraction: 0.016
   _slideSpeed: 14
   _unhoverGraceSeconds: 0.08
@@ -3708,6 +3848,40 @@ MonoBehaviour:
   _repairedHeaderBandColor: {r: 0.22, g: 0.32, b: 0.15, a: 1}
   _inkColor: {r: 0.13, g: 0.07, b: 0.04, a: 1}
   _headerTextColor: {r: 0.86, g: 0.75, b: 0.5, a: 1}
+--- !u!114 &1383300029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383300025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4301aadbebb5cc4fa3effa25ea46a7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchTooltipUI
+  _catalog: {fileID: 11400000, guid: 9f994d70161c2f5438f08458bed9ee26, type: 2}
+  _widthScreenFraction: 0.21
+  _distanceFromCamera: 0
+  _cursorOffset: {x: 0.13, y: 0.13}
+  _screenEdgeMargin: 0.015
+  _borderFraction: 0.018
+  _headerFontScale: 0.58
+  _bodyFontScale: 0.5
+  _fontAsset: {fileID: 0}
+  _paperMaterialOverride: {fileID: 2100000, guid: 723fbae29927c684dbb0c83561fe637c, type: 2}
+  _paperColor: {r: 0.65882355, g: 0.56078434, b: 0.34901962, a: 1}
+  _borderColor: {r: 0.12156863, g: 0.05882353, b: 0.03137255, a: 1}
+  _headerBandColor: {r: 0.36078432, g: 0.09019608, b: 0.07058824, a: 1}
+  _headerReadyColor: {r: 0.21960784, g: 0.32156864, b: 0.14901961, a: 1}
+  _headerWarningColor: {r: 0.38, g: 0.21, b: 0.04, a: 1}
+  _headerTextColor: {r: 0.85882354, g: 0.7490196, b: 0.5019608, a: 1}
+  _inkColor: {r: 0.12941177, g: 0.07058824, b: 0.039215688, a: 1}
+  _mutedInkColor: {r: 0.18, g: 0.12, b: 0.07, a: 1}
+  _statusReadyInk: {r: 0.05, g: 0.26, b: 0.06, a: 1}
+  _statusWarningInk: {r: 0.45, g: 0.18, b: 0, a: 1}
+  _statusBlockedInk: {r: 0.48, g: 0.04, b: 0.04, a: 1}
+  _statusInfoInk: {r: 0.05, g: 0.19, b: 0.34, a: 1}
 --- !u!1001 &1386722473
 PrefabInstance:
   m_ObjectHideFlags: 0
