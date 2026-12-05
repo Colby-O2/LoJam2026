@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 
 namespace Horology
@@ -135,7 +136,7 @@ namespace Horology
 
             if (!IsAlarmSettingTrainIntact(out string missingGear))
             {
-                Debug.Log($"Alarm setting train broken at {missingGear} — upstream gears spinning freely");
+                Debug.Log($"Alarm setting train broken at {missingGear} ï¿½ upstream gears spinning freely");
             }
             else if (Sim.AlarmWheelBody != null)
             {
@@ -151,7 +152,7 @@ namespace Horology
             if (_snoozeLinkageSlot != null && !_snoozeLinkageSlot.IsFunctional)
             {
                 Audio?.PlayPartBlocked();
-                Debug.Log("Snooze button disconnected — install SnoozeLinkage");
+                Debug.Log("Snooze button disconnected ï¿½ install SnoozeLinkage");
                 return;
             }
             _snoozeLinkagePressT = 1.0f;
@@ -192,7 +193,7 @@ namespace Horology
             if (isRemoved && _isRinging && (slot == _releaseLeverSlot || slot == _alarmWheelSlot || slot == _hourWheelSlot))
             {
                 SetRinging(false);
-                Debug.Log($"{slot.SlotName} emptied — alarm mechanism silenced");
+                Debug.Log($"{slot.SlotName} emptied ï¿½ alarm mechanism silenced");
             }
         }
 
@@ -284,6 +285,7 @@ namespace Horology
             StepLinkageAnimation(_snoozeLinkageSlot, _snoozeLinkagePushDir, ref _snoozeLinkagePressT, 0.10f, dt);
 
             bool releaseOk = _releaseLeverSlot == null || _releaseLeverSlot.IsFunctional;
+            Debug.Log($"{Sim} {Controller.gameObject.transform.parent.gameObject.name}");
             bool camIntact = Sim.HourHandBody != null && Sim.HourHandBody.IsInstalled
                           && Sim.AlarmWheelBody != null && Sim.AlarmWheelBody.IsInstalled
                           && releaseOk;
