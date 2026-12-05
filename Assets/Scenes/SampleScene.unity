@@ -131,6 +131,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Clock (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 135063791052136973, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1293633795374897157, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4106
@@ -352,6 +356,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Clock
       objectReference: {fileID: 0}
+    - target: {fileID: 135063791052136973, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1293633795374897157, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.4106
@@ -496,7 +504,7 @@ Transform:
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
   m_LocalRotation: {x: 0.036900215, y: 0.69952255, z: -0.036082618, w: 0.7127444}
-  m_LocalPosition: {x: 13.925943, y: 9.567085, z: 18.085995}
+  m_LocalPosition: {x: 12.7, y: 9.567085, z: 18.085995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -557,6 +565,10 @@ PrefabInstance:
     - target: {fileID: 135063791052136973, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
       propertyPath: m_Name
       value: Clock (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 135063791052136973, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1293633795374897157, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
       propertyPath: m_LocalScale.x
@@ -632,7 +644,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!108 &410087040
 Light:
   m_ObjectHideFlags: 0
@@ -644,7 +656,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 2
+  m_Intensity: 426.41
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -706,13 +718,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &410087042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -815,6 +827,10 @@ PrefabInstance:
     - target: {fileID: 135063791052136973, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
       propertyPath: m_Name
       value: Clock (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 135063791052136973, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1293633795374897157, guid: f3b9efd1600462144a207ee96509b8dc, type: 3}
       propertyPath: m_LocalScale.x
@@ -1243,6 +1259,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1383300027}
   - component: {fileID: 1383300026}
+  - component: {fileID: 1383300028}
   m_Layer: 0
   m_Name: Workstation
   m_TagString: Untagged
@@ -1263,7 +1280,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchWorkbench
   _surface:
-    _surfaceQuad: {fileID: 1468627370}
+    _surfaceQuad: {fileID: 0}
     _cameraFallbackDistance: 9.5
   _alignmentCamera: {fileID: 0}
   _workAreaUMin: 0.2
@@ -1292,6 +1309,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1383300028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383300025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a4638c41efb3540acd612c4894741c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchTicketPaper
+  _centerU: 0.5
+  _paperWidthU: 0.34
+  _paperHeightV: 0.46
+  _peekTopV: 0.045
+  _raisedBottomV: 0
+  _idleHeightOffSurface: 0.02
+  _raisedHeightOffSurface: 0.55
+  _paperThickness: 0.012
+  _borderFraction: 0.016
+  _slideSpeed: 14
+  _unhoverGraceSeconds: 0.08
+  _fontAsset: {fileID: 0}
+  _paperMaterialOverride: {fileID: 2100000, guid: 7e2ebb7e6afa124ef8b705f18ee2902f, type: 2}
+  _paperColor: {r: 0.66, g: 0.56, b: 0.35, a: 1}
+  _borderColor: {r: 0.12, g: 0.06, b: 0.03, a: 1}
+  _headerBandColor: {r: 0.36, g: 0.09, b: 0.07, a: 1}
+  _repairedHeaderBandColor: {r: 0.22, g: 0.32, b: 0.15, a: 1}
+  _inkColor: {r: 0.13, g: 0.07, b: 0.04, a: 1}
+  _headerTextColor: {r: 0.86, g: 0.75, b: 0.5, a: 1}
 --- !u!1001 &1386722473
 PrefabInstance:
   m_ObjectHideFlags: 0

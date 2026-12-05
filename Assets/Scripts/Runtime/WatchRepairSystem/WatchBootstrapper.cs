@@ -90,12 +90,14 @@ namespace Horology
             }
 
             WatchController watch = _workbench.SpawnAndMountWatch(ticket.WatchConfig, _audioProfile, destroyPrevious);
+
             if (watch == null) return null;
 
             ticket.ApplyDamagesToWatch(watch);
 
             _activeTicket = ticket;
             _activeReport = watch.CaptureInitialDiagnostics(_complaintCatalog);
+            _workbench.SetActiveTicket(_activeTicket, _activeReport);
             ResetDiagnosticsPolling(_activeReport);
 
             if (_enableDiagnosticsTest)

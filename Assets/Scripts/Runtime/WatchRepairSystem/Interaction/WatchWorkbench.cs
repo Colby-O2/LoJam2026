@@ -29,6 +29,7 @@ namespace Horology
         private WatchTooltipUI _tooltip;
         private WatchInteractor _interactor;
         private WatchController _activeWatch;
+        private WatchTicketPaper _ticketPaper;
         private bool _initialized;
 
         public WorkbenchSurface Surface => _surface;
@@ -36,6 +37,7 @@ namespace Horology
         public WatchToolController Tools => _tools;
         public WatchTooltipUI Tooltip => _tooltip;
         public WatchInteractor Interactor => _interactor;
+        public WatchTicketPaper TicketPaper => _ticketPaper;
 
         private Camera ResolvedCamera => _alignmentCamera != null ? _alignmentCamera : Camera.main;
 
@@ -68,11 +70,13 @@ namespace Horology
             }
 
             _tools = GetComponent<WatchToolController>() ?? gameObject.AddComponent<WatchToolController>();
+            _ticketPaper = GetComponent<WatchTicketPaper>() ?? gameObject.AddComponent<WatchTicketPaper>();
             _tooltip = GetComponent<WatchTooltipUI>() ?? gameObject.AddComponent<WatchTooltipUI>();
             _interactor = GetComponent<WatchInteractor>() ?? gameObject.AddComponent<WatchInteractor>();
 
             _tooltip.Initialize(_tooltipCatalog);
             _tools.Initialize(_surface, _toolCatalog, cam);
+            _ticketPaper.Initialize(_surface, cam);
             WatchRepairSupply.EnsureWorkbenchSupplies(transform, _tools.SupplyZoneLocalRect, _tools.BenchSurfaceZ);
             _interactor.BindWatch(_activeWatch, _tools, _tooltip, _surface);
         }
@@ -103,6 +107,12 @@ namespace Horology
             _interactor.BindWatch(_activeWatch, _tools, _tooltip, _surface);
         }
 
+        public void SetActiveTicket(WatchTicketSO ticket, WatchDiagnosticReport report)
+        {
+            EnsureInitialized();
+            _ticketPaper.SetTicket(ticket, _activeWatch, report);
+        }
+
         public WatchController UnmountWatch(bool destroyWatch = false)
         {
             EnsureInitialized();
@@ -111,6 +121,7 @@ namespace Horology
             _activeWatch = null;
 
             _tools.SetActiveWatch(null);
+            _ticketPaper?.ClearTicket();
             _interactor.BindWatch(null, _tools, _tooltip, _surface);
 
             if (previous != null)

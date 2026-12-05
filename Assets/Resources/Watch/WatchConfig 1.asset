@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8708d1035f5720141b746ee16d2588f4, type: 3}
+  m_Name: WatchConfig 1
+  m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchConfigSO
+  _type: 1
+  _seed: 1510
+  _intermediateWheels: 2
+  _panelCount: 3
+  _pillarCount: 6
+  _startWithPanelsInstalled: 1
+  _maxWatchScale: 1.25
+  _watchBehindToolbarOffset: 0.12
+  _timeScale: 60
+  _visualScale: 0.35
+  _caseRadiusUnits: 6.8
+  _layerSpacing: 0.052
+  _backplateThickness: 0.02
+  _targetHz: 2.5
+  _mainspringStiffness: 2.5
+  _initialWind: 20
+  _maxWindAngle: 40
+  _allowCrownRemoval: 1
+  _stopwatchStartsPaused: 0
+  _initialAlarmHours: 0.25
+  _alarmSnoozeMinutes: 15
+  _alarmArmedByDefault: 1
+  _brokenPartCount: 0
+  _caseColor: {r: 0.38, g: 0.4, b: 0.44, a: 1}
+  _plateColor: {r: 0.17, g: 0.18, b: 0.21, a: 1}
+  _bridgeColor: {r: 0.46, g: 0.48, b: 0.52, a: 1}
+  _accentColor: {r: 0.8, g: 0.68, b: 0.35, a: 1}
+  _dialColor: {r: 0.92, g: 0.9, b: 0.84, a: 1}
+  _strapColor: {r: 0.26, g: 0.16, b: 0.1, a: 1}
