@@ -1,3 +1,4 @@
+using PlazmaGames.Math;
 using UnityEngine;
 
 namespace Horology
@@ -8,14 +9,13 @@ namespace Horology
 
         private void Awake()
         {
-            if (_watchController != null)
-            {
-                _watchController = WatchBuilder.BuildWatch(
-                    HorologyGameManager.Preferences.SpookWatchConfig,
-                    transform,
-                    HorologyGameManager.Preferences.WatchAudioProfile
-                ).GetComponent<WatchController>();
-            }
+            _watchController = WatchBuilder.BuildWatch(
+                HorologyGameManager.Preferences.SpookWatchConfig,
+                transform,
+                HorologyGameManager.Preferences.WatchAudioProfile
+            ).GetComponent<WatchController>();
+            _watchController.SetManualDamage("AlarmSetCrown", PartDamageKind.LooseMechanism);
+            _watchController.SetManualDamage("AlarmReleaseLever", PartDamageKind.LooseMechanism);
         }
         
         public override string Hint()

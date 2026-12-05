@@ -12,5 +12,9 @@ namespace Horology
         {
             
         }
+        public virtual void InteractEnd()
+        {
+            
+        }
     }
 }
