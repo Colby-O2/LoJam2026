@@ -20,6 +20,7 @@ namespace Horology
         public static bool LockMovement { get; set; }
         public static bool HasStarted { get; set; }
         public static float VisualTimeScale = 1;
+        public static PlayerController Player = null;
 
         private void Awake()
         {

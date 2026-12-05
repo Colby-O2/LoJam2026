@@ -1,3 +1,4 @@
+using PlazmaGames.Math;
 using UnityEngine;
 
 namespace Horology
@@ -13,6 +14,8 @@ namespace Horology
                 transform,
                 HorologyGameManager.Preferences.WatchAudioProfile
             ).GetComponent<WatchController>();
+            _watchController.SetManualDamage("AlarmSetCrown", PartDamageKind.LooseMechanism);
+            _watchController.SetManualDamage("AlarmReleaseLever", PartDamageKind.LooseMechanism);
         }
         
         public override string Hint()
