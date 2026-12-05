@@ -9,6 +9,18 @@ namespace Horology
         
         private void Awake()
         {
+            if (_watchController != null)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(_watchController.gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(_watchController.gameObject);
+                }
+            }
+            
             _watchController = WatchBuilder.BuildWatch(
                 HorologyGameManager.Preferences.SpookWatchConfig,
                 transform,
