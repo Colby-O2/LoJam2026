@@ -479,6 +479,7 @@ namespace Horology
 
             float secondInertia = Mathf.Max(1e-9f, 0.0002f * invTimeScaleSq);
             RotationalBody secondBody = ctx.Controller.AddBody("SecondHand", secondInertia, 0.0f, 0.0f);
+            ctx.Controller.Sim.SecondHandBody = secondBody;
 
             GearCollider secWheelCol = ctx.Controller.AddCollider(new GearCollider(secondBody, 0.0f, 0.0f, ctx.ZSecPlane, ctx.Plan.RSecondWheel * vs * 0.88f, ctx.Plan.RSecondWheel * vs * 1.12f, ctx.GearHalfThick));
             GearCollider secPinionCol = ctx.Controller.AddCollider(new GearCollider(secondBody, 0.0f, 0.0f, ctx.ZSecPinionPlane, rSecPinion * vs * 0.88f, rSecPinion * vs * 1.12f, ctx.GearHalfThick));
