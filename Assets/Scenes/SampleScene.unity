@@ -3867,6 +3867,7 @@ MonoBehaviour:
   _screenEdgeMargin: 0.015
   _borderFraction: 0.018
   _headerFontScale: 0.58
+  _loupeFontScale: 0.42
   _bodyFontScale: 0.5
   _fontAsset: {fileID: 0}
   _paperMaterialOverride: {fileID: 2100000, guid: 723fbae29927c684dbb0c83561fe637c, type: 2}
@@ -3876,6 +3877,8 @@ MonoBehaviour:
   _headerReadyColor: {r: 0.21960784, g: 0.32156864, b: 0.14901961, a: 1}
   _headerWarningColor: {r: 0.38, g: 0.21, b: 0.04, a: 1}
   _headerTextColor: {r: 0.85882354, g: 0.7490196, b: 0.5019608, a: 1}
+  _loupeBandColor: {r: 0.2, g: 0.16, b: 0.11, a: 1}
+  _loupeTextColor: {r: 0.95, g: 0.89, b: 0.72, a: 1}
   _inkColor: {r: 0.12941177, g: 0.07058824, b: 0.039215688, a: 1}
   _mutedInkColor: {r: 0.18, g: 0.12, b: 0.07, a: 1}
   _statusReadyInk: {r: 0.05, g: 0.26, b: 0.06, a: 1}
@@ -7668,6 +7671,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WorkArea
   _cameraLookLocation: {fileID: 256301466}
+  _watchWorkbench: {fileID: 1383300026}
 --- !u!1 &8513859188853612306
 GameObject:
   m_ObjectHideFlags: 0

@@ -194,10 +194,26 @@ namespace Horology
             _ctrl?.Audio?.PlayPartInstalled(WatchPartKind.Gear);
         }
 
+        public void SnapPrimaryTool()
+        {
+            if (_heldTool == null) return;
+            _heldTool.SnapToRack();
+            _heldTool = null;
+            _ctrl?.Audio?.PlayPartInstalled(WatchPartKind.Gear);
+        }
+
         public void PutDownMagnifier()
         {
             if (_heldMagnifier == null) return;
             _heldMagnifier.SetHeld(false);
+            _heldMagnifier = null;
+            _ctrl?.Audio?.PlayPartInstalled(WatchPartKind.Gear);
+        }
+
+        public void SnapMagnifier()
+        {
+            if (_heldMagnifier == null) return;
+            _heldMagnifier.SnapToRack();
             _heldMagnifier = null;
             _ctrl?.Audio?.PlayPartInstalled(WatchPartKind.Gear);
         }
@@ -212,6 +228,20 @@ namespace Horology
         {
             PutDownPrimaryTool();
             PutDownMagnifier();
+        }
+
+        public void SnapAllToolsToRack()
+        {
+            bool hadTool = _heldTool != null || _heldMagnifier != null;
+            _heldTool = null;
+            _heldMagnifier = null;
+
+            for (int i = 0; i < _tools.Count; i++)
+            {
+                if (_tools[i] != null) _tools[i].SnapToRack();
+            }
+
+            if (hadTool) _ctrl?.Audio?.PlayPartInstalled(WatchPartKind.Gear);
         }
 
         public void TriggerActiveToolAnimation() => _heldTool?.TriggerUseAnimation();

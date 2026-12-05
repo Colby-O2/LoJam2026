@@ -6,6 +6,7 @@ namespace Horology
 {
     public class WatchInteractor : MonoBehaviour
     {
+        [SerializeField] private bool _enableInput = false;
         [SerializeField] private float _maxInteractDistance = 50.0f;
         [SerializeField] private float _dragSnapRadius = 0.38f;
         [SerializeField] private Color _hoverAvailableTint = new Color(0.45f, 1.0f, 0.55f, 1.0f);
@@ -43,6 +44,35 @@ namespace Horology
         private WatchToolType ActiveTool => _tools != null ? _tools.ActiveTool : WatchToolType.Hand;
         private bool IsMagnifierActive => _tools != null && _tools.IsMagnifierActive;
         private WatchToolCatalogSO ToolCatalog => _tools != null ? _tools.Catalog : null;
+
+        public bool EnableInput
+        {
+            get => _enableInput;
+            set
+            {
+                if (_enableInput == value) return;
+                _enableInput = value;
+
+                if (!_enableInput)
+                {
+                    _tools?.SnapAllToolsToRack();
+                    _tooltip?.Hide();
+
+                    CancelPartDrag();
+                    CancelSupplyDrag();
+
+                    if (_grabbedDebris != null)
+                    {
+                        _grabbedDebris.IsGrabbed = false;
+                        _grabbedDebris = null;
+                        _grabbedDebrisItem = null;
+                    }
+
+                    UpdateHoverHighlight(null, null, null, null, null, null);
+                    RefreshSlotOutlines(null);
+                }
+            }
+        }
 
         public void BindWatch(WatchController ctrl, WatchToolController tools, WatchTooltipUI tooltip, WorkbenchSurface surface = null)
         {
@@ -90,6 +120,7 @@ namespace Horology
 
         private void Update()
         {
+            if (!_enableInput) return;
             HandleKeyboardInput();
             HandleMouseInteraction();
         }

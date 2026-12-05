@@ -199,6 +199,7 @@ namespace Horology
             {
                 _isSettling = false;
                 _rb.isKinematic = true;
+                SnapToRack();
             }
         }
 
@@ -298,6 +299,48 @@ namespace Horology
                 float angle = _pinchT * 2.1f;
                 _refs.ProngLeft.localRotation = Quaternion.Euler(0.0f, 0.0f, angle);
                 _refs.ProngRight.localRotation = Quaternion.Euler(0.0f, 0.0f, -angle);
+            }
+        }
+
+        public void SnapToRack()
+        {
+            _isHeld = false;
+            _isHovered = false;
+            _isPinching = false;
+            _isReturning = false;
+            _isSettling = false;
+            _settleTimer = 0.0f;
+            _heldVel = Vector3.zero;
+
+            SetMagnifierActive(false);
+
+            if (_rb != null)
+            {
+                if (!_rb.isKinematic)
+                {
+                    _rb.linearVelocity = Vector3.zero;
+                    _rb.angularVelocity = Vector3.zero;
+                }
+                _rb.isKinematic = true;
+            }
+
+            transform.localPosition = _rackLocalPos;
+            transform.localRotation = _rackLocalRot;
+            transform.localScale = Vector3.one * _rackScale;
+
+            if (_rb != null)
+            {
+                _rb.position = transform.position;
+                _rb.rotation = transform.rotation;
+            }
+            SetCollidersEnabled(true);
+        }
+
+        private void OnDisable()
+        {
+            if (_isHeld || _isReturning || _isSettling)
+            {
+                SnapToRack();
             }
         }
 

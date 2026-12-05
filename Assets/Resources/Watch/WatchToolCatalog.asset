@@ -20,7 +20,7 @@ MonoBehaviour:
     AccentColor: {r: 0.85, g: 0.85, b: 0.88, a: 1}
     HoldEulerOffset: {x: 0, y: 0, z: 0}
   - ToolType: 1
-    DisplayName: Precision Screwdriver
+    DisplayName: Screwdriver
     HotkeyLabel: 2
     Description: Fastens and unfastens movement screws and threaded hand caps.
     AccentColor: {r: 0.82, g: 0.24, b: 0.22, a: 1}
@@ -32,7 +32,7 @@ MonoBehaviour:
     AccentColor: {r: 0.84, g: 0.68, b: 0.3, a: 1}
     HoldEulerOffset: {x: -16, y: 16, z: -26}
   - ToolType: 4
-    DisplayName: Precision Oiler
+    DisplayName: Oiler
     HotkeyLabel: 4
     Description: Applies horological oil to gears, jewels, and escapement parts to reduce friction.
     AccentColor: {r: 0.2, g: 0.66, b: 0.52, a: 1}

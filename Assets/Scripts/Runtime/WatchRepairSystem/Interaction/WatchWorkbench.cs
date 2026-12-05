@@ -79,6 +79,18 @@ namespace Horology
             _interactor.BindWatch(_activeWatch, _tools, _tooltip, _surface);
         }
 
+        public void EnableInput()
+        {
+            _ticketPaper.EnableInput = true;
+            _interactor.EnableInput = true;
+        }
+
+        public void DisableInput()
+        {
+            _ticketPaper.EnableInput = false;
+            _interactor.EnableInput = false;
+        }
+
         public void MountWatch(WatchController watch, bool alignToSurface = true)
         {
             EnsureInitialized();

@@ -60,6 +60,22 @@ namespace Horology
         private float _statusRefreshTimer;
         private bool _isHovered;
         private bool _isHeaderRepaired;
+        private bool _enableInput = false;
+
+        public bool EnableInput
+        {
+            get => _enableInput;
+            set
+            {
+                if (_enableInput == value) return;
+                _enableInput = value;
+
+                if (!_enableInput)
+                {
+                    _isHovered = false;
+                }
+            }
+        }
 
         public bool IsHovered => _isHovered;
         public bool HasTicket => _activeTicket != null;
@@ -146,6 +162,8 @@ namespace Horology
 
         private void UpdateHoverState()
         {
+            if (!_enableInput) return;
+
             Mouse mouse = Mouse.current;
             if (mouse == null || _paperCollider == null)
             {
