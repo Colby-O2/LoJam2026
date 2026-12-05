@@ -507,7 +507,7 @@ namespace Horology
             );
             ctx.Controller.BindSlotToBody(secondBody, secondWheelSlot);
 
-            RotationalBody minRedBody = ctx.Controller.AddBody("MinuteReduction", 0.0003f, 0.0f, 0.0f);
+            RotationalBody minRedBody = ctx.Controller.AddBody("MinuteReduction", Mathf.Max(1e-9f, 0.0003f * invTimeScaleSq), 0.0f, 0.0f);
             ctx.Controller.Sim.MinuteReductionBody = minRedBody;
             GearCollider minRedWheelCol = ctx.Controller.AddCollider(new GearCollider(minRedBody, minRedPos.x, minRedPos.y, ctx.ZSecPinionPlane, rMinRedWheel * vs * 0.88f, rMinRedWheel * vs * 1.12f, ctx.GearHalfThick));
             GearCollider minRedPinionCol = ctx.Controller.AddCollider(new GearCollider(minRedBody, minRedPos.x, minRedPos.y, ctx.ZMinPlane, rMinRedPinion * vs * 0.88f, rMinRedPinion * vs * 1.12f, ctx.GearHalfThick));
@@ -524,7 +524,7 @@ namespace Horology
             );
             ctx.Controller.BindSlotToBody(minRedBody, minRedSlot);
 
-            minuteBody = ctx.Controller.AddBody("MinuteHand", 0.0005f, 0.0f, 0.0f);
+            minuteBody = ctx.Controller.AddBody("MinuteHand", Mathf.Max(1e-9f, 0.0005f * invTimeScaleSq), 0.0f, 0.0f);
             ctx.Controller.Sim.MinuteHandBody = minuteBody;
 
             minWheelCol = ctx.Controller.AddCollider(new GearCollider(minuteBody, 0.0f, 0.0f, ctx.ZMinPlane, rMinuteWheel * vs * 0.88f, rMinuteWheel * vs * 1.12f, ctx.GearHalfThick));
@@ -545,7 +545,7 @@ namespace Horology
             );
             ctx.Controller.BindSlotToBody(minuteBody, minuteWheelSlot);
 
-            RotationalBody hourRedBody = ctx.Controller.AddBody("HourReduction", 0.0004f, 0.0f, 0.0f);
+            RotationalBody hourRedBody = ctx.Controller.AddBody("HourReduction", Mathf.Max(1e-9f, 0.0004f * invTimeScaleSq), 0.0f, 0.0f);
             ctx.Controller.Sim.HourReductionBody = hourRedBody;
             GearCollider hourRedWheelCol = ctx.Controller.AddCollider(new GearCollider(hourRedBody, hourRedPos.x, hourRedPos.y, ctx.ZMinPinionPlane, rHourRedWheel * vs * 0.88f, rHourRedWheel * vs * 1.12f, ctx.GearHalfThick));
             GearCollider hourRedPinionCol = ctx.Controller.AddCollider(new GearCollider(hourRedBody, hourRedPos.x, hourRedPos.y, ctx.ZHourPlane, rHourRedPinion * vs * 0.88f, rHourRedPinion * vs * 1.12f, ctx.GearHalfThick));
@@ -562,7 +562,7 @@ namespace Horology
             );
             ctx.Controller.BindSlotToBody(hourRedBody, hourRedSlot);
 
-            RotationalBody hourBody = ctx.Controller.AddBody("HourHand", 0.001f, 0.0f, 0.0f);
+            RotationalBody hourBody = ctx.Controller.AddBody("HourHand", Mathf.Max(1e-9f, 0.001f * invTimeScaleSq), 0.0f, 0.0f);
             ctx.Controller.Sim.HourHandBody = hourBody;
             GearCollider hourWheelCol = ctx.Controller.AddCollider(new GearCollider(hourBody, 0.0f, 0.0f, ctx.ZHourPlane, rHourWheel * vs * 0.88f, rHourWheel * vs * 1.12f, ctx.GearHalfThick));
 
