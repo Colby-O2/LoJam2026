@@ -19,6 +19,7 @@ namespace Horology
         public static bool IsPaused { get; set; }
         public static bool LockMovement { get; set; }
         public static bool HasStarted { get; set; }
+        public static float VisualTimeScale = 1;
 
         private void Awake()
         {

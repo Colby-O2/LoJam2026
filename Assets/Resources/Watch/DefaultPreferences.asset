@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: DefaultPreferences
   m_EditorClassIdentifier: Assembly-CSharp::Horology.Preferences
   Cursor: {fileID: 0}
+  PendulumSpeed: 0.5
+  VisualTimeScale: 1
