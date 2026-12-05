@@ -552,7 +552,7 @@ namespace Horology
             _markerObj.transform.SetParent(transform, false);
             _markerObj.transform.localPosition = localOffset + new Vector3(0.0f, 0.0f, -0.015f);
             _markerObj.transform.localRotation = Quaternion.Euler(90.0f, 0.0f, 0.0f);
-            _markerObj.transform.localScale = new Vector3(radius * 2.0f, 0.014f, radius * 2.0f);
+            _markerObj.transform.localScale = new Vector3(radius * 2.0f, 0.1f, radius * 2.0f);
 
             Collider oldCol = _markerObj.GetComponent<Collider>();
             if (oldCol != null) Destroy(oldCol);
