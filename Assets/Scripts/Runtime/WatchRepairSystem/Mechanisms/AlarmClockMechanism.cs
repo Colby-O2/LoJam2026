@@ -108,12 +108,12 @@ namespace Horology
 
             if (!IsAlarmKnobUsable)
             {
-                if (Time.unscaledDeltaTime >= _nextBlockedSoundTime)
+                if (Time.unscaledTime >= _nextBlockedSoundTime)
                 {
-                    _nextBlockedSoundTime = Time.unscaledDeltaTime * 0.18f;
+                    _nextBlockedSoundTime = Time.unscaledTime + 0.18f;
                     Audio?.PlayPartBlocked();
                 }
-                Debug.Log("AlarmSetKnob is broken - cannot adjust alarm");
+                Debug.Log("AlarmSetKnob is broken cannot adjust alarm");
                 return;
             }
 
@@ -194,6 +194,53 @@ namespace Horology
                 SetRinging(false);
                 Debug.Log($"{slot.SlotName} emptied — alarm mechanism silenced");
             }
+        }
+
+        public void ForceArmedState(bool armed, bool silent = true)
+        {
+            _isArmed = armed;
+
+            if (!_isArmed && _isRinging)
+            {
+                SetRinging(false);
+            }
+
+            if (!silent)
+            {
+                Audio?.PlayPusherClick(isReset: !_isArmed);
+            }
+        }
+
+        public bool ForceAlarmTime(int hours, int minutes, bool silent = true)
+        {
+            return ForceAlarmTime(hours + (minutes / 60.0f), silent);
+        }
+
+
+        public bool ForceAlarmTime(float hours, bool silent = true)
+        {
+            if (Sim.AlarmWheelBody == null) return false;
+
+            float wrappedHours = Mathf.Repeat(hours, 12f);
+            float targetCwRad = (wrappedHours / 12.0f) * (2.0f * Mathf.PI);
+            float currentCwRad = WatchUtil.WrapAnglePos(-Sim.AlarmWheelBody.Angle);
+
+            float deltaRad = -(targetCwRad - currentCwRad);
+            Sim.AdvanceAlarmWheelDirect(deltaRad);
+
+            if (silent && _isRinging)
+            {
+                SetRinging(false);
+            }
+
+            return true;
+        }
+
+        public bool ForceAlarmState(int hours, int minutes, bool armed, bool silent = true)
+        {
+            bool setOk = ForceAlarmTime(hours, minutes, silent);
+            ForceArmedState(armed, silent);
+            return setOk;
         }
 
         private void SetRinging(bool ringing)

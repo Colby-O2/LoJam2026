@@ -472,11 +472,13 @@ namespace Horology
             rMinWheelWorld = rMinuteWheel * vs;
             rHourWheelWorld = rHourWheel * vs;
 
+            float timeScale = Mathf.Max(0.1f, ctx.Config.TimeScale);
+            float invTimeScaleSq = 1.0f / (timeScale * timeScale);
             float secPerEscapeRad = ctx.Controller.Escapement.ToothCount / (2.0f * Mathf.PI * ctx.Controller.TargetHz);
-            float escToSecRatio = (2.0f * Mathf.PI / 60.0f) * secPerEscapeRad;
+            float escToSecRatio = (2.0f * Mathf.PI / 60.0f) * secPerEscapeRad * timeScale;
 
-            RotationalBody secondBody = ctx.Controller.AddBody("SecondHand", 0.0002f, 0.0f, 0.0f);
-            ctx.Controller.Sim.SecondHandBody = secondBody;
+            float secondInertia = Mathf.Max(1e-9f, 0.0002f * invTimeScaleSq);
+            RotationalBody secondBody = ctx.Controller.AddBody("SecondHand", secondInertia, 0.0f, 0.0f);
 
             GearCollider secWheelCol = ctx.Controller.AddCollider(new GearCollider(secondBody, 0.0f, 0.0f, ctx.ZSecPlane, ctx.Plan.RSecondWheel * vs * 0.88f, ctx.Plan.RSecondWheel * vs * 1.12f, ctx.GearHalfThick));
             GearCollider secPinionCol = ctx.Controller.AddCollider(new GearCollider(secondBody, 0.0f, 0.0f, ctx.ZSecPinionPlane, rSecPinion * vs * 0.88f, rSecPinion * vs * 1.12f, ctx.GearHalfThick));

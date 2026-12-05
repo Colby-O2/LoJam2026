@@ -20,6 +20,7 @@ MonoBehaviour:
   _startWithPanelsInstalled: 1
   _maxWatchScale: 1
   _watchBehindToolbarOffset: 0.12
+  _timeScale: 1
   _visualScale: 0.35
   _caseRadiusUnits: 7.4
   _layerSpacing: 0.058
@@ -56,11 +57,7 @@ MonoBehaviour:
     TicketNumber: 101
     Title: Ticket #101
   _watchConfig: {fileID: 11400000, guid: 3e3786927c147ea4792f36a733334d6e, type: 2}
-  _damages:
-  - SlotOrPartName: EscapeWheel
-    FaultKind: 5
-    MissingToothAngle: 0
-    MissingToothHalfArc: 0
+  _damages: []
   _procedural:
     _useRandomSeed: 1
     _seed: 1297960406

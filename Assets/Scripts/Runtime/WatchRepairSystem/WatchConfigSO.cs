@@ -28,6 +28,7 @@ namespace Horology
         [SerializeField] private float _watchBehindToolbarOffset = 0.12f;
 
         [Header("Dimensions/Timing")]
+        [SerializeField] private float _timeScale = 1.0f;
         [SerializeField] private float _visualScale = 0.35f;
         [SerializeField] private float _caseRadiusUnits = 6.8f;
         [SerializeField] private float _layerSpacing = 0.056f;
@@ -60,6 +61,7 @@ namespace Horology
         public int PillarCount { get => _pillarCount; set => _pillarCount = value; }
         public bool StartWithPanelsInstalled { get => _startWithPanelsInstalled; set => _startWithPanelsInstalled = value; }
 
+        public float TimeScale { get => _timeScale; set => _timeScale = value; }
         public float MaxWatchScale { get => _maxWatchScale; set => _maxWatchScale = value; }
         public float WatchBehindToolbarOffset { get => _watchBehindToolbarOffset; set => _watchBehindToolbarOffset = value; }
 

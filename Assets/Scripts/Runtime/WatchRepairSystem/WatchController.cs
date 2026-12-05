@@ -237,7 +237,7 @@ namespace Horology
 
         public float GetHourHandTime()
         {
-            if (_sim.MinuteHandBody == null) return -1.0f;
+            if (_sim.HourHandBody == null) return -1.0f;
             float cwRad = WatchUtil.WrapAnglePos(-_sim.HourHandBody.Angle);
             return (cwRad / (2.0f * Mathf.PI)) * 12.0f;
         }

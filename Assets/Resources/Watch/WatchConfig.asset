@@ -20,6 +20,7 @@ MonoBehaviour:
   _startWithPanelsInstalled: 1
   _maxWatchScale: 1.25
   _watchBehindToolbarOffset: 0.12
+  _timeScale: 60
   _visualScale: 0.35
   _caseRadiusUnits: 6.8
   _layerSpacing: 0.052
