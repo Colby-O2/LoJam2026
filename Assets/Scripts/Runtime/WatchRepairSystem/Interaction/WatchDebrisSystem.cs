@@ -73,65 +73,199 @@ namespace Horology
 
             WatchSimulation sim = _ctrl.Sim;
 
+            GearMeshConstraint bestMesh = null;
+            float bestTargetRadius = -1.0f;
+            float bestZ = float.PositiveInfinity;
+
             for (int i = 0; i < sim.Meshes.Count; i++)
             {
                 GearMeshConstraint m = sim.Meshes[i];
                 if (m.GearA != targetBody && m.GearB != targetBody) continue;
                 if (m.ColliderA == null || m.ColliderB == null) continue;
+                if (!m.IsPhysicallyMeshed()) continue;
 
-                float dx = m.ColliderB.X - m.ColliderA.X;
-                float dy = m.ColliderB.Y - m.ColliderA.Y;
-                float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                if (dist < 0.001f) continue;
-
-                float ux = dx / dist;
-                float uy = dy / dist;
-                float rA = m.ColliderA.PitchRadius;
-                float rB = m.ColliderB.PitchRadius;
+                GearCollider targetCol = m.GearA == targetBody ? m.ColliderA : m.ColliderB;
+                float targetR = targetCol.PitchRadius;
                 float mz = 0.5f * (m.ColliderA.Z + m.ColliderB.Z);
 
-                float rDebris = Mathf.Clamp(Mathf.Min(rA, rB) * 0.28f, 0.055f, 0.085f);
-                float halfThick = Mathf.Min(m.ColliderA.HalfThickness, m.ColliderB.HalfThickness) * 0.90f;
-
-                float dA = m.ColliderA.RootRadius + rDebris * 0.98f;
-                float dB = m.ColliderB.RootRadius + rDebris * 0.98f;
-                if (dA + dB <= dist + 0.005f)
+                if (targetR > bestTargetRadius + 0.01f
+                    || (Mathf.Abs(targetR - bestTargetRadius) <= 0.01f && mz < bestZ))
                 {
-                    float bump = (dist + 0.015f - (dA + dB)) * 0.5f;
-                    dA += bump;
-                    dB += bump;
+                    bestTargetRadius = targetR;
+                    bestZ = mz;
+                    bestMesh = m;
                 }
-
-                float along = (dA * dA - dB * dB + dist * dist) / (2.0f * dist);
-                float jawOffset = Mathf.Sqrt(Mathf.Max(0.0f, dA * dA - along * along));
-                float omega = m.GearA != null ? m.GearA.AngularVelocity : 1.0f;
-                float side = omega >= 0.0f ? -1.0f : 1.0f;
-
-                Vector3 pos = new Vector3(
-                    m.ColliderA.X + ux * along - uy * (side * jawOffset),
-                    m.ColliderA.Y + uy * along + ux * (side * jawOffset),
-                    mz
-                );
-
-                CreateDebrisShard(pos, rDebris, halfThick, $"ManualJaw:{targetBody.Name}");
-                return true;
             }
 
+            if (bestMesh != null)
+            {
+                float dx = bestMesh.ColliderB.X - bestMesh.ColliderA.X;
+                float dy = bestMesh.ColliderB.Y - bestMesh.ColliderA.Y;
+                float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                if (dist >= 0.001f)
+                {
+                    float ux = dx / dist;
+                    float uy = dy / dist;
+                    float rA = bestMesh.ColliderA.PitchRadius;
+                    float rB = bestMesh.ColliderB.PitchRadius;
+                    float mz = 0.5f * (bestMesh.ColliderA.Z + bestMesh.ColliderB.Z);
+                    float minGearHalfThick = Mathf.Min(bestMesh.ColliderA.HalfThickness, bestMesh.ColliderB.HalfThickness);
+
+                    float rootGap = Mathf.Max(0.0f, dist - bestMesh.ColliderA.RootRadius - bestMesh.ColliderB.RootRadius);
+                    float minWedgeR = rootGap * 0.5f + 0.018f;
+                    float rDebris = Mathf.Clamp(Mathf.Max(minWedgeR, Mathf.Min(rA, rB) * 0.28f), 0.055f, 0.115f);
+
+                    float halfThick = minGearHalfThick * 0.90f;
+
+                    float dA = Mathf.Min(bestMesh.ColliderA.PitchRadius + rDebris * 0.35f, bestMesh.ColliderA.TipRadius + rDebris * 0.55f);
+                    float dB = Mathf.Min(bestMesh.ColliderB.PitchRadius + rDebris * 0.35f, bestMesh.ColliderB.TipRadius + rDebris * 0.55f);
+                    if (dA + dB <= dist + 0.005f)
+                    {
+                        float bump = (dist + 0.015f - (dA + dB)) * 0.5f;
+                        dA += bump;
+                        dB += bump;
+                    }
+
+                    float along = (dA * dA - dB * dB + dist * dist) / (2.0f * dist);
+                    float jawOffset = Mathf.Sqrt(Mathf.Max(0.0f, dA * dA - along * along));
+
+                    float spinDirA = GetExpectedSpinDirection(sim, bestMesh.GearA);
+                    float side = spinDirA >= 0.0f ? -1.0f : 1.0f;
+
+                    Vector3 pos = new Vector3(
+                        bestMesh.ColliderA.X + ux * along - uy * (side * jawOffset),
+                        bestMesh.ColliderA.Y + uy * along + ux * (side * jawOffset),
+                        mz
+                    );
+
+                    CreateDebrisShard(pos, rDebris, halfThick, $"ManualJaw:{targetBody.Name}");
+                    return true;
+                }
+            }
+
+            GearCollider bestCol = null;
+            float bestColR = -1.0f;
             for (int i = 0; i < sim.GearColliders.Count; i++)
             {
                 GearCollider col = sim.GearColliders[i];
                 if (col == null || col.Body != targetBody || !col.IsActive) continue;
+                if (col.PitchRadius > bestColR)
+                {
+                    bestColR = col.PitchRadius;
+                    bestCol = col;
+                }
+            }
 
+            if (bestCol != null)
+            {
                 const float rDebris = 0.070f;
-                float halfThick = col.HalfThickness * 0.90f;
-                float rimR = col.RootRadius + rDebris * 0.95f;
-                Vector3 pos = new Vector3(col.X + Mathf.Cos(0.65f) * rimR, col.Y + Mathf.Sin(0.65f) * rimR, col.Z);
+                float halfThick = bestCol.HalfThickness * 0.90f;
 
-                CreateDebrisShard(pos, rDebris, halfThick, $"ManualRim:{targetBody.Name}");
+                if (targetBody.Name == "BalanceWheel")
+                {
+                    float springR = bestCol.RootRadius * 0.48f;
+                    float zTop = bestCol.Z - bestCol.HalfThickness - halfThick * 0.85f;
+                    Vector3 pos = new Vector3(bestCol.X + Mathf.Cos(0.65f) * springR, bestCol.Y + Mathf.Sin(0.65f) * springR, zTop);
+                    CreateDebrisShard(pos, rDebris, halfThick, $"ManualHairspring:{targetBody.Name}");
+                    return true;
+                }
+
+                float rimR = bestCol.RootRadius + rDebris * 0.95f;
+                Vector3 rimPos = new Vector3(bestCol.X + Mathf.Cos(0.65f) * rimR, bestCol.Y + Mathf.Sin(0.65f) * rimR, bestCol.Z);
+                CreateDebrisShard(rimPos, rDebris, halfThick, $"ManualRim:{targetBody.Name}");
                 return true;
             }
 
             return false;
+        }
+
+        public void SpawnLooseDebris()
+        {
+            if (_ctrl == null) return;
+
+            WatchSimulation sim = _ctrl.Sim;
+            const float radius = 0.065f;
+            const float halfThick = 0.013f;
+            float z = sim.MainplateZ - halfThick - 0.004f;
+            float ringR = Mathf.Max(0.35f, sim.CaseInnerRadius - radius - 0.14f);
+
+            Vector3 bestPos = new Vector3(ringR, 0.0f, z);
+            float bestClearance = float.NegativeInfinity;
+
+            const int samples = 24;
+            for (int s = 0; s < samples; s++)
+            {
+                float ang = (s / (float)samples) * Mathf.PI * 2.0f;
+                float px = Mathf.Cos(ang) * ringR;
+                float py = Mathf.Sin(ang) * ringR;
+
+                float minClearance = float.PositiveInfinity;
+                for (int g = 0; g < sim.GearColliders.Count; g++)
+                {
+                    GearCollider gear = sim.GearColliders[g];
+                    if (gear == null || !gear.IsActive) continue;
+
+                    float dx = px - gear.X;
+                    float dy = py - gear.Y;
+                    float clearance = Mathf.Sqrt(dx * dx + dy * dy) - (gear.TipRadius + radius);
+                    if (clearance < minClearance) minClearance = clearance;
+                }
+
+                if (minClearance > bestClearance)
+                {
+                    bestClearance = minClearance;
+                    bestPos = new Vector3(px, py, z);
+                }
+            }
+
+            CreateDebrisShard(bestPos, radius, halfThick, "ManualLoose");
+        }
+
+        private static float GetExpectedSpinDirection(WatchSimulation sim, RotationalBody target)
+        {
+            if (target == null) return 1.0f;
+            if (Mathf.Abs(target.AngularVelocity) > 1e-4f)
+            {
+                return target.AngularVelocity >= 0.0f ? 1.0f : -1.0f;
+            }
+
+            if (sim == null || sim.Mainsprings.Count == 0 || sim.Mainsprings[0].Barrel == null)
+            {
+                return 1.0f;
+            }
+
+            Dictionary<RotationalBody, float> dirs = new Dictionary<RotationalBody, float>();
+            Queue<RotationalBody> queue = new Queue<RotationalBody>();
+
+            RotationalBody barrel = sim.Mainsprings[0].Barrel;
+            float barrelDir = sim.Mainsprings[0].DriveDirection;
+            dirs[barrel] = barrelDir;
+            queue.Enqueue(barrel);
+
+            while (queue.Count > 0)
+            {
+                RotationalBody cur = queue.Dequeue();
+                float curDir = dirs[cur];
+                if (cur == target) return curDir;
+
+                for (int i = 0; i < sim.Meshes.Count; i++)
+                {
+                    GearMeshConstraint m = sim.Meshes[i];
+                    if (!m.IsPhysicallyMeshed()) continue;
+
+                    RotationalBody next = null;
+                    if (m.GearA == cur) next = m.GearB;
+                    else if (m.GearB == cur) next = m.GearA;
+
+                    if (next != null && !dirs.ContainsKey(next))
+                    {
+                        dirs[next] = -curDir;
+                        queue.Enqueue(next);
+                    }
+                }
+            }
+
+            return 1.0f;
         }
 
         public void CreateDebrisShard(Vector3 localPos, float radius, float halfThick, string spotKind = "Manual")
@@ -296,7 +430,7 @@ namespace Horology
 
                 if (spot.JawOffset > 0.0f)
                 {
-                    float omega = spot.DriverBody != null ? spot.DriverBody.AngularVelocity : 1.0f;
+                    float omega = GetExpectedSpinDirection(_ctrl.Sim, spot.DriverBody);
                     float side = omega >= 0.0f ? -1.0f : 1.0f;
                     spawnPos += spot.JawNormal * (side * spot.JawOffset);
                 }

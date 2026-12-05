@@ -6,9 +6,10 @@ namespace Horology
     public static class WatchBuilder
     {
         public static GameObject BuildWatch(
-                    WatchConfigSO cfg,
-                    Transform parent = null,
-                    WatchAudioProfileSO audioProfile = null)
+            WatchConfigSO cfg,
+            Transform parent = null,
+            WatchAudioProfileSO audioProfile = null
+        )
         {
             WatchRng rng = new WatchRng(cfg.Seed);
 

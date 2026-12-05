@@ -110,13 +110,14 @@ namespace Horology
             string slotOrPartName,
             WatchFaultKind faultKind,
             float missingToothAngle = 0.0f,
-            float missingToothHalfArc = 0.58f)
+            float missingToothHalfArc = 0.58f
+        )
         {
             if (faultKind == WatchFaultKind.LooseDebris)
             {
                 WatchDebrisSystem debris = GetComponent<WatchDebrisSystem>();
                 if (debris == null) return false;
-                debris.CreateDebrisShard(new Vector3(0.0f, 0.0f, _sim.MainplateZ - 0.02f), 0.065f, 0.013f, "ManualLoose");
+                debris.SpawnLooseDebris();
                 return true;
             }
 
@@ -220,6 +221,76 @@ namespace Horology
             return (-_sim.SecondHandBody.Angle / (2.0f * Mathf.PI)) * 60.0f;
         }
 
+        public float GetSecondsTime()
+        {
+            if (_sim.SecondHandBody == null) return -1.0f;
+            float cwRad = WatchUtil.WrapAnglePos(-_sim.SecondHandBody.Angle);
+            return (cwRad / (2.0f * Mathf.PI)) * 60.0f;
+        }
+
+        public float GetMinuteHandTime()
+        {
+            if (_sim.MinuteHandBody == null) return -1.0f;
+            float cwRad = WatchUtil.WrapAnglePos(-_sim.MinuteHandBody.Angle);
+            return (cwRad / (2.0f * Mathf.PI)) * 60.0f;
+        }
+
+        public float GetHourHandTime()
+        {
+            if (_sim.MinuteHandBody == null) return -1.0f;
+            float cwRad = WatchUtil.WrapAnglePos(-_sim.HourHandBody.Angle);
+            return (cwRad / (2.0f * Mathf.PI)) * 12.0f;
+        }
+
+        public float AlarmHand()
+        {
+            if (_sim.AlarmWheelBody == null) return -1.0f;
+            float cwRad = WatchUtil.WrapAnglePos(-_sim.AlarmWheelBody.Angle);
+            return (cwRad / (2.0f * Mathf.PI)) * 12.0f;
+        }
+
+        public bool IsAlarmRinging()
+        {
+            AlarmClockMechanism alarm = GetMechanism<AlarmClockMechanism>();
+            return alarm != null && alarm.IsRinging;
+        }
+
+        public bool IsAlarmArmed()
+        {
+            AlarmClockMechanism alarm = GetMechanism<AlarmClockMechanism>();
+            return alarm != null && alarm.IsArmed;
+        }
+
+        public bool TryGetAlarmTime(out int hours, out int minutes)
+        {
+            if (_sim.AlarmWheelBody == null)
+            {
+                hours = 0;
+                minutes = 0;
+                return false;
+            }
+
+            float cwRad = WatchUtil.WrapAnglePos(-_sim.AlarmWheelBody.Angle);
+            float toalMinutes = (cwRad / (2.0f * Mathf.PI)) * 720.0f;
+
+            hours = Mathf.FloorToInt(toalMinutes / 60.0f);
+            minutes = Mathf.FloorToInt(toalMinutes % 60.0f);
+
+            if (hours == 0) hours = 12;
+            return true;
+        }
+
+        public (int hour, int minute, int seconds) GetWatchTime()
+        {
+            int hours = Mathf.FloorToInt(GetHourHandTime());
+            if (hours == 0) hours = 12;
+
+            int minutes = Mathf.FloorToInt(GetMinuteHandTime()) % 60;
+            int seconds = Mathf.FloorToInt(GetSecondsTime()) % 60;
+
+            return (hours, minutes, seconds);
+        }
+
         private void Awake()
         {
             _audio = GetComponent<WatchAudio>() ?? gameObject.AddComponent<WatchAudio>();
@@ -321,11 +392,11 @@ namespace Horology
             float drift = watchSec - _realElapsedSeconds;
             float powerReserve = Mainspring != null ? Mainspring.RemainingWind : 0.0f;
 
-            Debug.Log(
-                $"GO: {gameObject.name} | " +
-                $"Watch: {watchSec:F2}s | Real: {_realElapsedSeconds:F2}s | Drift: {drift:F2}s | " +
-                $"Beat: {_measuredHz:F2} Hz | Ticks: {_totalTicks} | Mainspring: {powerReserve:F2} rad | Debris: {_sim.Debris.Count}"
-            );
+            //Debug.Log(
+            //    $"GO: {gameObject.name} | " +
+            //    $"Watch: {watchSec:F2}s | Real: {_realElapsedSeconds:F2}s | Drift: {drift:F2}s | " +
+            //    $"Beat: {_measuredHz:F2} Hz | Ticks: {_totalTicks} | Mainspring: {powerReserve:F2} rad | Debris: {_sim.Debris.Count}"
+            //);
         }
 
         private void HandleSlotStateChanged(WatchSlot slot, WatchPart part, bool isRemoved)

@@ -208,7 +208,9 @@ namespace Horology
                     ResolveZBound(d, dialZ + hz, normalZ: 1.0f);
                 }
 
-                bool touchingGearTeeth = false;
+                int toothGearCount = 0;
+                int gearNormalStart = _normalContacts.Count;
+                int toothStart = _toothContacts.Count;
                 int gEnd = range.GearStart + range.GearCount;
                 for (int g = range.GearStart; g < gEnd; g++)
                 {
@@ -289,7 +291,7 @@ namespace Horology
                     float invMassSum = invMass + (rContact * rContact * invIGear);
                     if (invMassSum <= 0.0f) continue;
 
-                    touchingGearTeeth = true;
+                    toothGearCount++;
 
                     _toothContacts.Add(new ToothContact
                     {
@@ -304,6 +306,37 @@ namespace Horology
                         MaxForce = MaxToothGripForce,
                         AccImpulse = 0.0f
                     });
+                }
+
+                bool touchingGearTeeth = toothGearCount > 0;
+
+                if (!d.IsGrabbed && toothGearCount >= 2)
+                {
+                    for (int n = gearNormalStart; n < _normalContacts.Count; n++)
+                    {
+                        NormalContact nc = _normalContacts[n];
+                        nc.FrictionMu = 1.15f;
+                        nc.SqueezeForce = MaxToothGripForce;
+                        _normalContacts[n] = nc;
+                    }
+
+                    if (_normalContacts.Count - gearNormalStart < 2)
+                    {
+                        for (int t = toothStart; t < _toothContacts.Count; t++)
+                        {
+                            ToothContact tc = _toothContacts[t];
+                            if (tc.MaxForce < MaxToothGripForce * 0.5f) continue;
+
+                            _normalContacts.Add(new NormalContact
+                            {
+                                Debris = d,
+                                Nx = tc.Ty,
+                                Ny = -tc.Tx,
+                                FrictionMu = 1.15f,
+                                SqueezeForce = MaxToothGripForce
+                            });
+                        }
+                    }
                 }
 
                 float dZMin = d.Z - hz;
