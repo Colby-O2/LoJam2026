@@ -3629,6 +3629,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1383300027}
   - component: {fileID: 1383300026}
+  - component: {fileID: 1383300028}
   m_Layer: 0
   m_Name: Workstation
   m_TagString: Untagged
@@ -3676,6 +3677,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1383300028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383300025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3a4638c41efb3540acd612c4894741c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchTicketPaper
+  _centerU: 0.5
+  _paperWidthU: 0.336
+  _paperHeightV: 0.634
+  _peekTopV: 0.01
+  _raisedBottomV: 0
+  _idleHeightOffSurface: 0.02
+  _raisedHeightOffSurface: 0.02
+  _paperThickness: 0.012
+  _borderFraction: 0.016
+  _slideSpeed: 14
+  _unhoverGraceSeconds: 0.08
+  _fontAsset: {fileID: 0}
+  _paperMaterialOverride: {fileID: 2100000, guid: 723fbae29927c684dbb0c83561fe637c, type: 2}
+  _paperColor: {r: 0.66, g: 0.56, b: 0.35, a: 1}
+  _borderColor: {r: 0.12, g: 0.06, b: 0.03, a: 1}
+  _headerBandColor: {r: 0.36, g: 0.09, b: 0.07, a: 1}
+  _repairedHeaderBandColor: {r: 0.22, g: 0.32, b: 0.15, a: 1}
+  _inkColor: {r: 0.13, g: 0.07, b: 0.04, a: 1}
+  _headerTextColor: {r: 0.86, g: 0.75, b: 0.5, a: 1}
 --- !u!1001 &1386722473
 PrefabInstance:
   m_ObjectHideFlags: 0
