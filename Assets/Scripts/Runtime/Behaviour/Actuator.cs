@@ -4,16 +4,13 @@ namespace Horology
 {
     public class Actuator : MonoBehaviour
     {
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-        void Start()
-        {
+        [SerializeField] private Vector3 _min;
+        [SerializeField] private Vector3 _max;
         
-        }
 
-        // Update is called once per frame
-        void Update()
+        public void SetPosition(float percent)
         {
-        
+            transform.localEulerAngles = Vector3.LerpUnclamped(_min, _max, percent);
         }
     }
 }

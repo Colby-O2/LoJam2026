@@ -7,5 +7,7 @@ namespace Horology
     public class Preferences : ScriptableObject
     {
         public Texture2D Cursor;
+        public float PendulumSpeed = 0.5f;
+        public float VisualTimeScale = 100.0f;
     }
 }
