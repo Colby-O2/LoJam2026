@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8708d1035f5720141b746ee16d2588f4, type: 3}
   m_Name: WatchConfig 1
   m_EditorClassIdentifier: Assembly-CSharp::Horology.WatchConfigSO
-  _type: 1
+  _type: 2
   _seed: 1510
   _intermediateWheels: 2
   _panelCount: 3
